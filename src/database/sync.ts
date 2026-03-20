@@ -44,6 +44,20 @@ const transformToLocal = (record: any) => {
     }
   });
 
+  const dateFields = ["datetime", "created_at", "updated_at", "execution_date", "start_date", "end_date"];
+  dateFields.forEach((field) => {
+    if (typeof local[field] === "string" && local[field]) {
+      local[field] = new Date(local[field]).getTime();
+    }
+  });
+
+  const textFields = ["description", "text", "time_zone", "cron", "source", "type"];
+  textFields.forEach((field) => {
+    if (local[field] === "") {
+      local[field] = null;
+    }
+  });
+
   return local;
 };
 
