@@ -51,17 +51,11 @@ import User from "../../database/models/User";
 
 import { useThemeStore } from "../../store/themeStore";
 import { useAuthStore } from "../../store/authStore";
+import { syncData } from "../../database/sync";
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
-const ParticipantRow = ({
-  cloneTask,
-  userObj,
-  executions,
-  theme,
-  isMe,
-  currentUserIsDone,
-}: any) => {
+const ParticipantRow = ({ cloneTask, userObj, executions, theme, isMe, currentUserIsDone }: any) => {
   const safeUser = userObj || {
     username: isMe ? "You (Local)" : "Unknown",
     iconText: isMe ? "ME" : "??",
@@ -107,10 +101,7 @@ const ParticipantRow = ({
 
       {!showHidden ? (
         isDone ? (
-          <CheckCircle2
-            size={20}
-            color={isMe ? theme.colors.p1 : theme.colors.textSecondary}
-          />
+          <CheckCircle2 size={20} color={isMe ? theme.colors.p1 : theme.colors.textSecondary} />
         ) : (
           <Circle size={20} color={theme.colors.textSecondary} />
         )
@@ -125,11 +116,7 @@ const ParticipantRow = ({
             borderRadius: 8,
           }}
         >
-          <Lock
-            size={10}
-            color={theme.colors.textSecondary}
-            style={{ marginRight: 4 }}
-          />
+          <Lock size={10} color={theme.colors.textSecondary} style={{ marginRight: 4 }} />
           <Text
             style={{
               fontSize: 9,
@@ -164,10 +151,7 @@ const EnhancedParticipantRow = withObservables(
             .get<HabitExecution>("habit_executions")
             .query(
               Q.where("task_id", cloneTask.id),
-              Q.where(
-                "execution_date",
-                Q.between(startOfDay.getTime(), endOfDay.getTime())
-              )
+              Q.where("execution_date", Q.between(startOfDay.getTime(), endOfDay.getTime()))
             )
             .observe()
         : of([]),
@@ -188,15 +172,7 @@ const EnhancedParticipantRow = withObservables(
   );
 });
 
-const ParticipantsBlock = ({
-  task,
-  cloneTasks,
-  myExecutions,
-  theme,
-  currentUserId,
-  currentDate,
-  onManage,
-}: any) => {
+const ParticipantsBlock = ({ task, cloneTasks, myExecutions, theme, currentUserId, currentDate, onManage }: any) => {
   const isRoutine = task.cron !== null;
   const currentUserIsDone = isRoutine
     ? myExecutions.some((e: HabitExecution) => e.status === "done")
@@ -235,11 +211,7 @@ const ParticipantsBlock = ({
             onPress={() => onManage(task)}
             style={{ flexDirection: "row", alignItems: "center", padding: 4 }}
           >
-            <UserPlus
-              size={14}
-              color={theme.colors.accentPrimary}
-              style={{ marginRight: 6 }}
-            />
+            <UserPlus size={14} color={theme.colors.accentPrimary} style={{ marginRight: 6 }} />
             <Text
               style={{
                 fontSize: 10,
@@ -294,11 +266,7 @@ const ParticipantsBlock = ({
             onPress={() => onManage(task)}
             style={{ flexDirection: "row", alignItems: "center", padding: 4 }}
           >
-            <UserPlus
-              size={14}
-              color={theme.colors.accentPrimary}
-              style={{ marginRight: 6 }}
-            />
+            <UserPlus size={14} color={theme.colors.accentPrimary} style={{ marginRight: 6 }} />
             <Text
               style={{
                 fontSize: 10,
@@ -347,10 +315,7 @@ const EnhancedParticipantsBlock = withObservables(
             .get<HabitExecution>("habit_executions")
             .query(
               Q.where("task_id", task.id),
-              Q.where(
-                "execution_date",
-                Q.between(startOfDay.getTime(), endOfDay.getTime())
-              )
+              Q.where("execution_date", Q.between(startOfDay.getTime(), endOfDay.getTime()))
             )
             .observe()
         : of([]),
@@ -380,12 +345,8 @@ const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
             style={[
               styles.btnSecondary,
               {
-                backgroundColor: isSelected
-                  ? theme.colors.p4 + "15"
-                  : theme.colors.surfaceCard,
-                borderColor: isSelected
-                  ? theme.colors.p4
-                  : theme.colors.borderMain,
+                backgroundColor: isSelected ? theme.colors.p4 + "15" : theme.colors.surfaceCard,
+                borderColor: isSelected ? theme.colors.p4 : theme.colors.borderMain,
               },
             ]}
             onPress={() => onToggle(u)}
@@ -414,26 +375,15 @@ const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
 const EnhancedFriendPicker = withObservables(["currentUserId"], ({ currentUserId }: any) => ({
   users: database
     .get<User>("users")
-    .query(Q.where("id", Q.notEq(currentUserId))) // 🔥 Исключаем самого себя
+    .query(Q.where("id", Q.notEq(currentUserId)))
     .observe(),
 }))(FriendPickerList as any);
 
-const TaskCard = ({
-  task,
-  goal,
-  owner,
-  currentUserId,
-  isRoutine,
-  myExecutions,
-  theme,
-  onOpenOptions,
-  currentDate,
-}: any) => {
+const TaskCard = ({ task, goal, owner, currentUserId, isRoutine, myExecutions, theme, onOpenOptions, currentDate }: any) => {
   const isCompleted = isRoutine
     ? myExecutions.some((e: HabitExecution) => e.status === "done")
     : task.status === "completed";
-  const priorityColor =
-    theme.colors[`p${task.quadrant || 4}`] || theme.colors.p4;
+  const priorityColor = theme.colors[`p${task.quadrant || 4}`] || theme.colors.p4;
 
   const actualToday = new Date();
   actualToday.setHours(0, 0, 0, 0);
@@ -471,8 +421,7 @@ const TaskCard = ({
           await existingExec[0].update((e) => (e.status = newStatus));
           await task.update((t: Task) => {
             const current = t.currentStreak || 0;
-            t.currentStreak =
-              newStatus === "done" ? current + 1 : Math.max(0, current - 1);
+            t.currentStreak = newStatus === "done" ? current + 1 : Math.max(0, current - 1);
           });
         } else {
           await database
@@ -488,11 +437,11 @@ const TaskCard = ({
         }
       } else {
         await task.update(
-          (t: Task) =>
-            (t.status = isCompleted ? "in_progress" : "completed")
+          (t: Task) => (t.status = isCompleted ? "in_progress" : "completed")
         );
       }
     });
+    syncData();
   };
 
   let timeStr = null;
@@ -500,9 +449,7 @@ const TaskCard = ({
     const h = task.datetime.getHours();
     const m = task.datetime.getMinutes();
     if (h > 0 || m > 0)
-      timeStr = `${h.toString().padStart(2, "0")}:${m
-        .toString()
-        .padStart(2, "0")}`;
+      timeStr = `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
   }
 
   return (
@@ -511,34 +458,17 @@ const TaskCard = ({
       style={[
         isRoutine ? styles.routineCard : styles.taskCard,
         {
-          backgroundColor: isRoutine
-            ? theme.colors.background
-            : theme.colors.surfaceCard,
-          borderColor: isRoutine
-            ? theme.colors.borderLight
-            : theme.colors.borderMain,
+          backgroundColor: isRoutine ? theme.colors.background : theme.colors.surfaceCard,
+          borderColor: isRoutine ? theme.colors.borderLight : theme.colors.borderMain,
         },
         isCompleted && { opacity: 0.4 },
       ]}
       activeOpacity={0.7}
       onPress={() => onOpenOptions(task)}
     >
-      <Animated.View
-        style={[
-          styles.priorityMarker,
-          { backgroundColor: priorityColor },
-          animatedMarkerStyle,
-        ]}
-      />
+      <Animated.View style={[styles.priorityMarker, { backgroundColor: priorityColor }, animatedMarkerStyle]} />
       <View style={styles.taskContent}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            marginBottom: 6,
-            gap: 8,
-          }}
-        >
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6, gap: 8 }}>
           {isRoutine && <Repeat size={12} color={theme.colors.textSecondary} />}
           {!isRoutine && task.isDeadline && (
             <Animated.View style={animatedMarkerStyle}>
@@ -566,14 +496,7 @@ const TaskCard = ({
           )}
 
           {timeStr && (
-            <Text
-              style={{
-                fontSize: 10,
-                fontWeight: "bold",
-                color: theme.colors.textSecondary,
-                fontFamily: "monospace",
-              }}
-            >
+            <Text style={{ fontSize: 10, fontWeight: "bold", color: theme.colors.textSecondary, fontFamily: "monospace" }}>
               {timeStr}
             </Text>
           )}
@@ -581,24 +504,14 @@ const TaskCard = ({
         <Text style={[styles.taskTitle, { color: theme.colors.textPure }]}>
           {task.text}
         </Text>
-        {isRoutine &&
-          typeof task.currentStreak === "number" &&
-          task.currentStreak > 0 && (
-            <View
-              style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}
-            >
-              <Text style={{ fontSize: 12, marginRight: 4 }}>🔥</Text>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "bold",
-                  color: theme.colors.accentPrimary,
-                }}
-              >
-                STREAK: {task.currentStreak}
-              </Text>
-            </View>
-          )}
+        {isRoutine && typeof task.currentStreak === "number" && task.currentStreak > 0 && (
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
+            <Text style={{ fontSize: 12, marginRight: 4 }}>🔥</Text>
+            <Text style={{ fontSize: 10, fontWeight: "bold", color: theme.colors.accentPrimary }}>
+              STREAK: {task.currentStreak}
+            </Text>
+          </View>
+        )}
       </View>
       <TouchableOpacity
         style={[styles.checkboxContainer, isCheckboxDisabled && { opacity: 0.2 }]}
@@ -606,11 +519,7 @@ const TaskCard = ({
         disabled={isCheckboxDisabled}
       >
         {isRoutine ? (
-          isCompleted ? (
-            <CheckCircle2 size={22} color={theme.colors.textSecondary} />
-          ) : (
-            <Circle size={22} color={theme.colors.textSecondary} />
-          )
+          isCompleted ? <CheckCircle2 size={22} color={theme.colors.textSecondary} /> : <Circle size={22} color={theme.colors.textSecondary} />
         ) : isCompleted ? (
           <CheckSquare size={22} color={theme.colors.textSecondary} />
         ) : (
@@ -639,10 +548,7 @@ const EnhancedTaskCard = withObservables(
             .get<HabitExecution>("habit_executions")
             .query(
               Q.where("task_id", task.id),
-              Q.where(
-                "execution_date",
-                Q.between(startOfDay.getTime(), endOfDay.getTime())
-              )
+              Q.where("execution_date", Q.between(startOfDay.getTime(), endOfDay.getTime()))
             )
             .observe()
         : of([]),
@@ -650,14 +556,7 @@ const EnhancedTaskCard = withObservables(
   }
 )(TaskCard as any);
 
-const ScheduleList = ({
-  tasks,
-  currentDate,
-  theme,
-  onOpenOptions,
-  searchQuery,
-  currentUserId,
-}: any) => {
+const ScheduleList = ({ tasks, currentDate, theme, onOpenOptions, searchQuery, currentUserId }: any) => {
   const scheduleBlocks = useMemo(() => {
     const blocks = [
       { id: "morning", title: "01 // УТРО", tasks: [] as Task[], routines: [] as Task[] },
@@ -673,15 +572,10 @@ const ScheduleList = ({
     endOfViewedDay.setHours(23, 59, 59, 999);
     const actualToday = new Date();
     actualToday.setHours(0, 0, 0, 0);
-    const isViewingActualToday =
-      startOfViewedDay.getTime() === actualToday.getTime();
+    const isViewingActualToday = startOfViewedDay.getTime() === actualToday.getTime();
 
     tasks.forEach((task: Task) => {
-      if (
-        searchQuery &&
-        !task.text.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-        return;
+      if (searchQuery && !task.text.toLowerCase().includes(searchQuery.toLowerCase())) return;
 
       const isRoutine = task.cron !== null;
 
@@ -692,8 +586,7 @@ const ScheduleList = ({
           const parts = task.cron.split(" ");
           if (parts.length === 5) {
             const days = parts[4].split(",");
-            if (days.includes(currentDayNum.toString()))
-              isScheduledToday = true;
+            if (days.includes(currentDayNum.toString())) isScheduledToday = true;
           }
         }
         if (!isScheduledToday) return;
@@ -735,32 +628,16 @@ const ScheduleList = ({
   }, [tasks, currentDate, searchQuery]);
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-    >
+    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       {scheduleBlocks.map((block) => (
         <View key={block.id} style={styles.timeBlock}>
           <View style={styles.blockHeader}>
-            <Text style={[styles.blockTitle, { color: theme.colors.textPure }]}>
-              {block.title}
-            </Text>
-            <View
-              style={[styles.blockLine, { backgroundColor: theme.colors.borderLight }]}
-            />
+            <Text style={[styles.blockTitle, { color: theme.colors.textPure }]}>{block.title}</Text>
+            <View style={[styles.blockLine, { backgroundColor: theme.colors.borderLight }]} />
           </View>
           {block.tasks.length === 0 && block.routines.length === 0 ? (
-            <View
-              style={[styles.emptyState, { borderColor: theme.colors.borderMain }]}
-            >
-              <Text
-                style={[
-                  styles.emptyStateText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                NO SCHEDULED DATA
-              </Text>
+            <View style={[styles.emptyState, { borderColor: theme.colors.borderMain }]}>
+              <Text style={[styles.emptyStateText, { color: theme.colors.textSecondary }]}>NO SCHEDULED DATA</Text>
             </View>
           ) : (
             <View style={styles.tasksContainer}>
@@ -778,23 +655,8 @@ const ScheduleList = ({
             </View>
           )}
           {block.routines.length > 0 && (
-            <View
-              style={[
-                styles.routinesBlock,
-                {
-                  backgroundColor: theme.colors.surfaceCard + "80",
-                  borderColor: theme.colors.borderMain,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.routinesTitle,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                ROUTINES
-              </Text>
+            <View style={[styles.routinesBlock, { backgroundColor: theme.colors.surfaceCard + "80", borderColor: theme.colors.borderMain }]}>
+              <Text style={[styles.routinesTitle, { color: theme.colors.textSecondary }]}>ROUTINES</Text>
               {block.routines.map((routine: Task) => (
                 <EnhancedTaskCard
                   key={routine.id}
@@ -844,13 +706,7 @@ const EnhancedScheduleList = withObservables(
               Q.where("cron", Q.notEq(null))
             )
         )
-        .observeWithColumns([
-          "time_zone",
-          "status",
-          "text",
-          "description",
-          "quadrant",
-        ]),
+        .observeWithColumns(["time_zone", "status", "text", "description", "quadrant"]),
     };
   }
 )(ScheduleList as any);
@@ -913,10 +769,7 @@ export default function ProtocolScreen() {
             }
             const createdAtStart = new Date(routine.createdAt);
             createdAtStart.setHours(0, 0, 0, 0);
-            if (
-              lastScheduledDate &&
-              lastScheduledDate.getTime() >= createdAtStart.getTime()
-            ) {
+            if (lastScheduledDate && lastScheduledDate.getTime() >= createdAtStart.getTime()) {
               const pastExecs = await database
                 .get<HabitExecution>("habit_executions")
                 .query(
@@ -946,6 +799,7 @@ export default function ProtocolScreen() {
             await database.write(async () => {
               await database.batch(...updates);
             });
+            syncData();
           }
         } catch (e) {
           console.error("Streak check error", e);
@@ -975,12 +829,14 @@ export default function ProtocolScreen() {
         t.status = "in_progress";
       });
     });
+    syncData();
     setSelectedTask(null);
   };
 
   const handleDelete = async () => {
     if (!selectedTask) return;
     await database.write(async () => await selectedTask.markAsDeleted());
+    syncData();
     setSelectedTask(null);
   };
 
@@ -999,9 +855,7 @@ export default function ProtocolScreen() {
   const openQuickEdit = () => {
     if (!selectedTask) return;
     setEditTitle(selectedTask.text);
-    setEditZone(
-      selectedTask.timeZone ? selectedTask.timeZone.toUpperCase() : "ANYTIME"
-    );
+    setEditZone(selectedTask.timeZone ? selectedTask.timeZone.toUpperCase() : "ANYTIME");
     setQuickEditTask(selectedTask);
     setSelectedTask(null);
   };
@@ -1015,6 +869,7 @@ export default function ProtocolScreen() {
           t.timeZone = editZone === "ANYTIME" ? null : editZone.toLowerCase();
         });
       });
+      syncData();
     } catch (e) {
       console.error(e);
     }
@@ -1027,9 +882,7 @@ export default function ProtocolScreen() {
         .get<Task>("tasks")
         .query(Q.where("group_id", task.groupId))
         .fetch();
-      setManageAssigneeIds(
-        clones.map((c) => c.ownerId).filter((id) => id !== currentUserId)
-      );
+      setManageAssigneeIds(clones.map((c) => c.ownerId).filter((id) => id !== currentUserId));
     } else {
       setManageAssigneeIds([]);
     }
@@ -1045,29 +898,20 @@ export default function ProtocolScreen() {
 
       if (!uuid && manageAssigneeIds.length > 0) {
         uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-          const r = (Math.random() * 16) | 0,
-            v = c === "x" ? r : (r & 0x3) | 0x8;
+          const r = (Math.random() * 16) | 0, v = c === "x" ? r : (r & 0x3) | 0x8;
           return v.toString(16);
         });
         await manageTask.update((t: Task) => (t.groupId = uuid));
       }
 
       if (uuid) {
-        const existingClones = await tasksTable
-          .query(Q.where("group_id", uuid))
-          .fetch();
-        const existingIds = existingClones
-          .map((c: Task) => c.ownerId)
-          .filter((id: string) => id !== currentUserId);
+        const existingClones = await tasksTable.query(Q.where("group_id", uuid)).fetch();
+        const existingIds = existingClones.map((c: Task) => c.ownerId).filter((id: string) => id !== currentUserId);
 
         const toDelete = existingClones.filter(
-          (c: Task) =>
-            c.ownerId !== currentUserId &&
-            !manageAssigneeIds.includes(c.ownerId)
+          (c: Task) => c.ownerId !== currentUserId && !manageAssigneeIds.includes(c.ownerId)
         );
-        const toAdd = manageAssigneeIds.filter(
-          (id: string) => !existingIds.includes(id)
-        );
+        const toAdd = manageAssigneeIds.filter((id: string) => !existingIds.includes(id));
 
         for (const clone of toDelete) await clone.markAsDeleted();
 
@@ -1090,6 +934,7 @@ export default function ProtocolScreen() {
         }
       }
     });
+    syncData();
     setManageTask(null);
     setIsManageModalOpen(false);
   };
@@ -1101,25 +946,11 @@ export default function ProtocolScreen() {
   };
 
   return (
-    <View
-      style={[styles.container, { backgroundColor: theme.colors.background }]}
-    >
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
         {isSearching ? (
-          <View
-            style={[
-              styles.searchContainer,
-              {
-                backgroundColor: theme.colors.surfaceCard,
-                borderColor: theme.colors.borderMain,
-              },
-            ]}
-          >
-            <Search
-              size={20}
-              color={theme.colors.textSecondary}
-              style={{ marginLeft: 12 }}
-            />
+          <View style={[styles.searchContainer, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]}>
+            <Search size={20} color={theme.colors.textSecondary} style={{ marginLeft: 12 }} />
             <TextInput
               style={[styles.searchInput, { color: theme.colors.textPure }]}
               placeholder="Поиск задач..."
@@ -1140,34 +971,18 @@ export default function ProtocolScreen() {
           </View>
         ) : (
           <>
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() => setIsSearching(true)}
-            >
+            <TouchableOpacity style={styles.iconBtn} onPress={() => setIsSearching(true)}>
               <Search size={24} color={theme.colors.textSecondary} />
             </TouchableOpacity>
             <Text style={[styles.headerTitle, { color: theme.colors.textPure }]}>
               ACTIVE PROTOCOL
             </Text>
             <TouchableOpacity
-              style={[
-                styles.avatarBtn,
-                {
-                  backgroundColor: theme.colors.surfaceCard,
-                  borderColor: theme.colors.borderLight,
-                },
-              ]}
+              style={[styles.avatarBtn, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderLight }]}
               onPress={() => router.push("/(profile)")}
             >
-              <Text
-                style={[
-                  styles.avatarText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                {(user as any)?.icon_text ||
-                  (user as any)?.username?.substring(0, 2).toUpperCase() ||
-                  "??"}
+              <Text style={[styles.avatarText, { color: theme.colors.textSecondary }]}>
+                {(user as any)?.icon_text || (user as any)?.username?.substring(0, 2).toUpperCase() || "??"}
               </Text>
             </TouchableOpacity>
           </>
@@ -1178,9 +993,7 @@ export default function ProtocolScreen() {
         <View style={styles.dateRibbon}>
           {visibleDates.map((dateObj, index) => {
             const isCenter = index === 2;
-            const dayName = dateObj
-              .toLocaleDateString("en-US", { weekday: "short" })
-              .toUpperCase();
+            const dayName = dateObj.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
             const dayNum = dateObj.getDate().toString().padStart(2, "0");
             return (
               <TouchableOpacity
@@ -1189,31 +1002,15 @@ export default function ProtocolScreen() {
                   styles.dateItem,
                   isCenter
                     ? { backgroundColor: theme.colors.accentPrimary + "E6" }
-                    : {
-                        backgroundColor: theme.colors.surfaceCard,
-                        borderColor: theme.colors.borderLight,
-                        borderWidth: 1,
-                      },
+                    : { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderLight, borderWidth: 1 },
                 ]}
                 onPress={() => setCenterDate(dateObj)}
                 activeOpacity={0.8}
               >
-                <Text
-                  style={[
-                    styles.dateDay,
-                    {
-                      color: isCenter ? "#141218" : theme.colors.textSecondary,
-                    },
-                  ]}
-                >
+                <Text style={[styles.dateDay, { color: isCenter ? "#141218" : theme.colors.textSecondary }]}>
                   {dayName}
                 </Text>
-                <Text
-                  style={[
-                    styles.dateNumber,
-                    { color: isCenter ? "#141218" : theme.colors.textPure },
-                  ]}
-                >
+                <Text style={[styles.dateNumber, { color: isCenter ? "#141218" : theme.colors.textPure }]}>
                   {dayNum}
                 </Text>
               </TouchableOpacity>
@@ -1231,24 +1028,10 @@ export default function ProtocolScreen() {
         searchQuery={searchQuery}
       />
 
-      <Modal
-        visible={!!selectedTask}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setSelectedTask(null)}
-      >
+      <Modal visible={!!selectedTask} transparent={true} animationType="slide" onRequestClose={() => setSelectedTask(null)}>
         <View style={styles.modalOverlay}>
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={() => setSelectedTask(null)}
-          />
-          <View
-            style={[
-              styles.modalSheet,
-              { backgroundColor: theme.colors.background },
-            ]}
-          >
+          <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setSelectedTask(null)} />
+          <View style={[styles.modalSheet, { backgroundColor: theme.colors.background }]}>
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>
                 TASK OPTIONS
@@ -1257,18 +1040,8 @@ export default function ProtocolScreen() {
                 <CloseIcon size={24} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 20 }}
-            >
-              <Text
-                style={{
-                  color: theme.colors.textPure,
-                  fontSize: 18,
-                  fontWeight: "bold",
-                  marginBottom: 24,
-                }}
-              >
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+              <Text style={{ color: theme.colors.textPure, fontSize: 18, fontWeight: "bold", marginBottom: 24 }}>
                 {selectedTask?.text}
               </Text>
 
@@ -1284,98 +1057,31 @@ export default function ProtocolScreen() {
 
               <View style={{ gap: 12 }}>
                 {!selectedTask?.cron && (
-                  <TouchableOpacity
-                    style={[
-                      styles.btnPrimary,
-                      { backgroundColor: theme.colors.accentPrimary },
-                    ]}
-                    onPress={handleStartFocus}
-                  >
+                  <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: theme.colors.accentPrimary }]} onPress={handleStartFocus}>
                     <Play size={20} color="#141218" fill="#141218" />
-                    <Text style={{ color: "#141218", fontWeight: "bold" }}>
-                      НАЧАТЬ (ТАЙМЕР)
-                    </Text>
+                    <Text style={{ color: "#141218", fontWeight: "bold" }}>НАЧАТЬ (ТАЙМЕР)</Text>
                   </TouchableOpacity>
                 )}
 
                 {isOriginalOwner ? (
                   <>
-                    <TouchableOpacity
-                      style={[
-                        styles.btnSecondary,
-                        {
-                          backgroundColor: theme.colors.surfaceCard,
-                          borderColor: theme.colors.borderMain,
-                        },
-                      ]}
-                      onPress={openQuickEdit}
-                    >
+                    <TouchableOpacity style={[styles.btnSecondary, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]} onPress={openQuickEdit}>
                       <Edit2 size={20} color={theme.colors.textPure} />
-                      <Text
-                        style={{
-                          color: theme.colors.textPure,
-                          fontWeight: "bold",
-                        }}
-                      >
-                        БЫСТРОЕ ИЗМЕНЕНИЕ
-                      </Text>
+                      <Text style={{ color: theme.colors.textPure, fontWeight: "bold" }}>БЫСТРОЕ ИЗМЕНЕНИЕ</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.btnSecondary,
-                        {
-                          backgroundColor: theme.colors.surfaceCard,
-                          borderColor: theme.colors.borderMain,
-                        },
-                      ]}
-                      onPress={handleSendToInbox}
-                    >
+                    <TouchableOpacity style={[styles.btnSecondary, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]} onPress={handleSendToInbox}>
                       <Inbox size={20} color={theme.colors.textPure} />
-                      <Text
-                        style={{
-                          color: theme.colors.textPure,
-                          fontWeight: "bold",
-                        }}
-                      >
-                        ВЕРНУТЬ В ИНБОКС
-                      </Text>
+                      <Text style={{ color: theme.colors.textPure, fontWeight: "bold" }}>ВЕРНУТЬ В ИНБОКС</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.btnDanger,
-                        {
-                          backgroundColor: theme.colors.p4 + "15",
-                          borderColor: theme.colors.p4 + "50",
-                        },
-                      ]}
-                      onPress={handleDelete}
-                    >
+                    <TouchableOpacity style={[styles.btnDanger, { backgroundColor: theme.colors.p4 + "15", borderColor: theme.colors.p4 + "50" }]} onPress={handleDelete}>
                       <Trash2 size={20} color={theme.colors.p4} />
-                      <Text style={{ color: theme.colors.p4, fontWeight: "bold" }}>
-                        УДАЛИТЬ НАВСЕГДА
-                      </Text>
+                      <Text style={{ color: theme.colors.p4, fontWeight: "bold" }}>УДАЛИТЬ НАВСЕГДА</Text>
                     </TouchableOpacity>
                   </>
                 ) : (
-                  <TouchableOpacity
-                    style={[
-                      styles.btnSecondary,
-                      {
-                        backgroundColor: theme.colors.surfaceCard,
-                        borderColor: theme.colors.borderMain,
-                      },
-                    ]}
-                    onPress={handleSendToInbox}
-                  >
+                  <TouchableOpacity style={[styles.btnSecondary, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]} onPress={handleSendToInbox}>
                     <Inbox size={20} color={theme.colors.textPure} />
-                    <Text
-                      style={{
-                        color: theme.colors.textPure,
-                        fontWeight: "bold",
-                      }}
-                    >
-                      ОТЛОЖИТЬ В ИНБОКС
-                    </Text>
+                    <Text style={{ color: theme.colors.textPure, fontWeight: "bold" }}>ОТЛОЖИТЬ В ИНБОКС</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -1384,145 +1090,58 @@ export default function ProtocolScreen() {
         </View>
       </Modal>
 
-      <Modal
-        visible={!!quickEditTask}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setQuickEditTask(null)}
-      >
+      <Modal visible={!!quickEditTask} transparent={true} animationType="slide" onRequestClose={() => setQuickEditTask(null)}>
         <View style={styles.modalOverlay}>
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={() => setQuickEditTask(null)}
-          />
-          <View
-            style={[
-              styles.modalSheet,
-              { backgroundColor: theme.colors.background },
-            ]}
-          >
+          <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setQuickEditTask(null)} />
+          <View style={[styles.modalSheet, { backgroundColor: theme.colors.background }]}>
             <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>
-                QUICK EDIT
-              </Text>
+              <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>QUICK EDIT</Text>
               <TouchableOpacity onPress={() => setQuickEditTask(null)}>
                 <CloseIcon size={24} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
             <TextInput
-              style={[
-                styles.input,
-                {
-                  color: theme.colors.textPure,
-                  borderBottomColor: theme.colors.borderMain,
-                },
-              ]}
+              style={[styles.input, { color: theme.colors.textPure, borderBottomColor: theme.colors.borderMain }]}
               placeholder="Название..."
               placeholderTextColor={theme.colors.textSecondary}
               value={editTitle}
               onChangeText={setEditTitle}
             />
-            <Text
-              style={[
-                styles.zoneLabel,
-                { color: theme.colors.accentPrimary },
-              ]}
-            >
-              ASSIGN TIME ZONE
-            </Text>
+            <Text style={[styles.zoneLabel, { color: theme.colors.accentPrimary }]}>ASSIGN TIME ZONE</Text>
             <View style={styles.zoneGrid}>
               {["MORNING", "AFTERNOON", "EVENING", "ANYTIME"].map((zone) => {
                 const isSelected = editZone === zone;
                 return (
                   <TouchableOpacity
                     key={zone}
-                    style={[
-                      styles.zoneBtn,
-                      isSelected
-                        ? { backgroundColor: theme.colors.accentPrimary }
-                        : {
-                            backgroundColor: theme.colors.surfaceCard,
-                            borderColor: theme.colors.borderMain,
-                          },
-                    ]}
+                    style={[styles.zoneBtn, isSelected ? { backgroundColor: theme.colors.accentPrimary } : { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]}
                     onPress={() => setEditZone(zone)}
                   >
-                    <Text
-                      style={[
-                        styles.zoneBtnText,
-                        {
-                          color: isSelected ? "#141218" : theme.colors.textPure,
-                        },
-                      ]}
-                    >
-                      {zone}
-                    </Text>
+                    <Text style={[styles.zoneBtnText, { color: isSelected ? "#141218" : theme.colors.textPure }]}>{zone}</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-            <TouchableOpacity
-              style={[
-                styles.saveBtn,
-                {
-                  backgroundColor: theme.colors.accentPrimary,
-                  opacity: editTitle.trim() === "" ? 0.5 : 1,
-                },
-              ]}
-              disabled={editTitle.trim() === ""}
-              onPress={saveQuickEdit}
-            >
-              <Text style={[styles.saveBtnText, { color: "#141218" }]}>
-                UPDATE
-              </Text>
+            <TouchableOpacity style={[styles.saveBtn, { backgroundColor: theme.colors.accentPrimary, opacity: editTitle.trim() === "" ? 0.5 : 1 }]} disabled={editTitle.trim() === ""} onPress={saveQuickEdit}>
+              <Text style={[styles.saveBtnText, { color: "#141218" }]}>UPDATE</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      <Modal
-        visible={isManageModalOpen}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setIsManageModalOpen(false)}
-      >
+      <Modal visible={isManageModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsManageModalOpen(false)}>
         <View style={styles.modalOverlay}>
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={() => setIsManageModalOpen(false)}
-          />
-          <View
-            style={[
-              styles.modalSheet,
-              { backgroundColor: theme.colors.background, maxHeight: "80%" },
-            ]}
-          >
+          <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsManageModalOpen(false)} />
+          <View style={[styles.modalSheet, { backgroundColor: theme.colors.background, maxHeight: "80%" }]}>
             <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>
-                MANAGE SYNDICATE
-              </Text>
+              <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>MANAGE SYNDICATE</Text>
               <TouchableOpacity onPress={() => setIsManageModalOpen(false)}>
                 <CloseIcon size={24} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
-            <EnhancedFriendPicker
-              theme={theme}
-              selectedUserIds={manageAssigneeIds}
-              onToggle={toggleManageAssignee}
-              currentUserId={currentUserId}
-            />
-            <TouchableOpacity
-              style={[
-                styles.saveBtn,
-                { backgroundColor: theme.colors.accentPrimary, marginTop: 16 },
-              ]}
-              onPress={handleSaveManage}
-            >
-              <Text style={[styles.saveBtnText, { color: "#141218" }]}>
-                СОХРАНИТЬ ({manageAssigneeIds.length})
-              </Text>
+            <EnhancedFriendPicker theme={theme} selectedUserIds={manageAssigneeIds} onToggle={toggleManageAssignee} currentUserId={currentUserId} />
+            <TouchableOpacity style={[styles.saveBtn, { backgroundColor: theme.colors.accentPrimary, marginTop: 16 }]} onPress={handleSaveManage}>
+              <Text style={[styles.saveBtnText, { color: "#141218" }]}>СОХРАНИТЬ ({manageAssigneeIds.length})</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1532,297 +1151,55 @@ export default function ProtocolScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  headerTitle: {
-    fontSize: 13,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    fontFamily: "monospace",
-  },
-  iconBtn: {
-    padding: 4,
-  },
-  avatarBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarText: {
-    fontSize: 12,
-    fontWeight: "bold",
-    letterSpacing: 1,
-  },
-  searchContainer: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 12,
-    height: 44,
-  },
-  searchInput: {
-    flex: 1,
-    height: "100%",
-    paddingHorizontal: 12,
-    fontSize: 14,
-  },
-  dateRibbonContainer: {
-    marginBottom: 24,
-  },
-  dateRibbon: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-  },
-  dateItem: {
-    width: "18%",
-    aspectRatio: 0.8,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  dateDay: {
-    fontSize: 11,
-    fontWeight: "bold",
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  dateNumber: {
-    fontSize: 22,
-    fontWeight: "bold",
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-  timeBlock: {
-    marginBottom: 32,
-  },
-  blockHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  blockTitle: {
-    fontSize: 12,
-    fontWeight: "bold",
-    letterSpacing: 2,
-  },
-  blockLine: {
-    flex: 1,
-    height: 1,
-    marginLeft: 16,
-  },
-  tasksContainer: {
-    gap: 12,
-  },
-  taskCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    minHeight: 72,
-  },
-  routineCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 24,
-    borderWidth: 1,
-    minHeight: 64,
-    marginBottom: 8,
-  },
-  priorityMarker: {
-    width: 3,
-    height: "70%",
-    borderRadius: 2,
-    marginRight: 16,
-  },
-  taskContent: {
-    flex: 1,
-    marginRight: 12,
-    justifyContent: "center",
-  },
-  taskTitle: {
-    fontSize: 15,
-    fontWeight: "500",
-    lineHeight: 20,
-  },
-  checkboxContainer: {
-    padding: 4,
-  },
-  emptyState: {
-    padding: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyStateText: {
-    fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    textTransform: "uppercase",
-  },
-  routinesBlock: {
-    marginTop: 12,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  routinesTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    marginBottom: 12,
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-  },
-  modalSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    paddingBottom: 40,
-    elevation: 10,
-  },
-  sheetHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  sheetTitle: {
-    fontSize: 12,
-    fontWeight: "bold",
-    letterSpacing: 2,
-  },
-  btnPrimary: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 16,
-    borderRadius: 12,
-    gap: 12,
-  },
-  btnSecondary: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 16,
-  },
-  btnDanger: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 16,
-  },
-  input: {
-    fontSize: 18,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    marginBottom: 24,
-  },
-  zoneLabel: {
-    fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    marginBottom: 16,
-  },
-  zoneGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    marginBottom: 32,
-  },
-  zoneBtn: {
-    flex: 1,
-    minWidth: "45%",
-    paddingVertical: 14,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: "center",
-  },
-  zoneBtnText: {
-    fontSize: 11,
-    fontWeight: "bold",
-    letterSpacing: 1,
-  },
-  saveBtn: {
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  saveBtnText: {
-    fontSize: 14,
-    fontWeight: "bold",
-    letterSpacing: 1,
-  },
-  participantsBox: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 16,
-    marginBottom: 24,
-  },
-  participantsTitle: {
-    fontSize: 10,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    marginBottom: 16,
-  },
-  userRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingBottom: 12,
-    marginBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ffffff10",
-  },
-  userAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  userInfo: {
-    flex: 1,
-  },
-  userName: {
-    fontSize: 14,
-    fontWeight: "500",
-    marginBottom: 2,
-  },
-  userRole: {
-    fontSize: 9,
-    fontWeight: "bold",
-    letterSpacing: 1,
-  },
+  container: { flex: 1 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: 60, paddingHorizontal: 20, paddingBottom: 16 },
+  headerTitle: { fontSize: 13, fontWeight: "bold", letterSpacing: 2, fontFamily: "monospace" },
+  iconBtn: { padding: 4 },
+  avatarBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, justifyContent: "center", alignItems: "center" },
+  avatarText: { fontSize: 12, fontWeight: "bold", letterSpacing: 1 },
+  searchContainer: { flex: 1, flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: 12, height: 44 },
+  searchInput: { flex: 1, height: "100%", paddingHorizontal: 12, fontSize: 14 },
+  dateRibbonContainer: { marginBottom: 24 },
+  dateRibbon: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 20 },
+  dateItem: { width: "18%", aspectRatio: 0.8, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  dateDay: { fontSize: 11, fontWeight: "bold", letterSpacing: 1, marginBottom: 4 },
+  dateNumber: { fontSize: 22, fontWeight: "bold" },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 120 },
+  timeBlock: { marginBottom: 32 },
+  blockHeader: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
+  blockTitle: { fontSize: 12, fontWeight: "bold", letterSpacing: 2 },
+  blockLine: { flex: 1, height: 1, marginLeft: 16 },
+  tasksContainer: { gap: 12 },
+  taskCard: { flexDirection: "row", alignItems: "center", padding: 16, borderRadius: 12, borderWidth: 1, minHeight: 72 },
+  routineCard: { flexDirection: "row", alignItems: "center", padding: 16, borderRadius: 24, borderWidth: 1, minHeight: 64, marginBottom: 8 },
+  priorityMarker: { width: 3, height: "70%", borderRadius: 2, marginRight: 16 },
+  taskContent: { flex: 1, marginRight: 12, justifyContent: "center" },
+  taskTitle: { fontSize: 15, fontWeight: "500", lineHeight: 20 },
+  checkboxContainer: { padding: 4 },
+  emptyState: { padding: 20, borderRadius: 12, borderWidth: 1, borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
+  emptyStateText: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, textTransform: "uppercase" },
+  routinesBlock: { marginTop: 12, padding: 16, borderRadius: 16, borderWidth: 1 },
+  routinesTitle: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, marginBottom: 12 },
+  modalOverlay: { flex: 1, justifyContent: "flex-end" },
+  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 0, 0, 0.7)" },
+  modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, elevation: 10 },
+  sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },
+  sheetTitle: { fontSize: 12, fontWeight: "bold", letterSpacing: 2 },
+  btnPrimary: { flexDirection: "row", alignItems: "center", justifyContent: "center", padding: 16, borderRadius: 12, gap: 12 },
+  btnSecondary: { flexDirection: "row", alignItems: "center", padding: 16, borderRadius: 12, borderWidth: 1, gap: 16 },
+  btnDanger: { flexDirection: "row", alignItems: "center", padding: 16, borderRadius: 12, borderWidth: 1, gap: 16 },
+  input: { fontSize: 18, paddingVertical: 16, borderBottomWidth: 1, marginBottom: 24 },
+  zoneLabel: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, marginBottom: 16 },
+  zoneGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 32 },
+  zoneBtn: { flex: 1, minWidth: "45%", paddingVertical: 14, borderRadius: 8, borderWidth: 1, alignItems: "center" },
+  zoneBtnText: { fontSize: 11, fontWeight: "bold", letterSpacing: 1 },
+  saveBtn: { padding: 16, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  saveBtnText: { fontSize: 14, fontWeight: "bold", letterSpacing: 1 },
+  participantsBox: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 24 },
+  participantsTitle: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, marginBottom: 16 },
+  userRow: { flexDirection: "row", alignItems: "center", paddingBottom: 12, marginBottom: 12, borderBottomWidth: 1, borderBottomColor: "#ffffff10" },
+  userAvatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, justifyContent: "center", alignItems: "center", marginRight: 12 },
+  userInfo: { flex: 1 },
+  userName: { fontSize: 14, fontWeight: "500", marginBottom: 2 },
+  userRole: { fontSize: 9, fontWeight: "bold", letterSpacing: 1 },
 });

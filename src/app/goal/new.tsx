@@ -2,33 +2,53 @@ import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, ScrollView, Modal } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft, X, Calendar, Users, ChevronRight, ArrowRight, ChevronUp, ChevronDown, CheckSquare, Square } from "lucide-react-native";
-
-// WATERMELON DB
 import { withObservables } from "@nozbe/watermelondb/react";
 import { database } from "../../database";
 import User from "../../database/models/User";
-
 import { useThemeStore } from "../../store/themeStore";
 import { useGoalWizardStore } from "../../store/goalWizardStore";
 
-// --- КОМПОНЕНТ ШТОРКИ ДРУЗЕЙ (МУЛЬТИ-ВЫБОР) ---
 const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
-  if (users.length === 0) return <View style={{ alignItems: "center", paddingVertical: 32 }}><Text style={{ color: theme.colors.textSecondary, fontFamily: "monospace", fontSize: 11 }}>НЕТ ДОСТУПНЫХ ДРУЗЕЙ</Text></View>;
+  if (users.length === 0) {
+    return (
+      <View style={{ alignItems: "center", paddingVertical: 32 }}>
+        <Text style={{ color: theme.colors.textSecondary, fontFamily: "monospace", fontSize: 11 }}>
+          НЕТ ДОСТУПНЫХ ДРУЗЕЙ
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24, gap: 12 }}>
       {users.map((u: User) => {
         const isSelected = selectedUserIds.includes(u.id);
         return (
-          <TouchableOpacity key={u.id} style={[styles.btnSecondary, { backgroundColor: isSelected ? theme.colors.p4 + "15" : theme.colors.surfaceCard, borderColor: isSelected ? theme.colors.p4 : theme.colors.borderMain }]} onPress={() => onToggle(u.id)}>
+          <TouchableOpacity
+            key={u.id}
+            style={[
+              styles.btnSecondary,
+              {
+                backgroundColor: isSelected ? theme.colors.p4 + "15" : theme.colors.surfaceCard,
+                borderColor: isSelected ? theme.colors.p4 : theme.colors.borderMain
+              }
+            ]}
+            onPress={() => onToggle(u.id)}
+          >
             {isSelected ? <CheckSquare size={18} color={theme.colors.p4} /> : <Square size={18} color={theme.colors.textSecondary} />}
-            <Text style={{ color: isSelected ? theme.colors.p4 : theme.colors.textPure, fontWeight: "bold", flex: 1, marginLeft: 12 }}>{u.username}</Text>
+            <Text style={{ color: isSelected ? theme.colors.p4 : theme.colors.textPure, fontWeight: "bold", flex: 1, marginLeft: 12 }}>
+              {u.username}
+            </Text>
           </TouchableOpacity>
         );
       })}
     </ScrollView>
   );
 };
-const EnhancedFriendPicker = withObservables([], () => ({ users: database.get<User>("users").query().observe() }))(FriendPickerList as any);
+
+const EnhancedFriendPicker = withObservables([], () => ({
+  users: database.get<User>("users").query().observe()
+}))(FriendPickerList as any);
 
 export default function GoalWizardStep1() {
   const theme = useThemeStore((s) => s.getActiveTheme());
@@ -37,26 +57,45 @@ export default function GoalWizardStep1() {
   const { title, deadline, assigneeIds, setField, toggleAssignee, resetWizard } = useGoalWizardStore();
 
   const [isDeadlineModalOpen, setIsDeadlineModalOpen] = useState(false);
-  const [isFriendModalOpen, setIsFriendModalOpen] = useState(false); // <--- МОДАЛКА ДРУЗЕЙ
+  const [isFriendModalOpen, setIsFriendModalOpen] = useState(false);
 
   const [tempDeadDate, setTempDeadDate] = useState<Date>(new Date(new Date().setDate(new Date().getDate() + 1)));
   const [tempDeadHours, setTempDeadHours] = useState(18);
   const [tempDeadMins, setTempDeadMins] = useState(0);
 
   const availableDates = useMemo(() => {
-    const dates = []; const today = new Date();
-    for (let i = 0; i < 14; i++) { const d = new Date(today); d.setDate(today.getDate() + i); dates.push(d); }
+    const dates = [];
+    const today = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      dates.push(d);
+    }
     return dates;
   }, []);
 
-  const handleClose = () => { resetWizard(); router.navigate("/(tabs)/goals"); };
-  const handleNext = () => { if (!title.trim()) return; router.push("/goal/structure"); };
+  const handleClose = () => {
+    resetWizard();
+    router.navigate("/(tabs)/goals");
+  };
+
+  const handleNext = () => {
+    if (!title.trim()) return;
+    router.push("/goal/structure");
+  };
 
   const saveDeadline = () => {
-    const finalDate = new Date(tempDeadDate); finalDate.setHours(tempDeadHours, tempDeadMins, 0, 0);
-    setField("deadline", finalDate); setIsDeadlineModalOpen(false);
+    const finalDate = new Date(tempDeadDate);
+    finalDate.setHours(tempDeadHours, tempDeadMins, 0, 0);
+    setField("deadline", finalDate);
+    setIsDeadlineModalOpen(false);
   };
-  const removeDeadline = () => { setField("deadline", null); setIsDeadlineModalOpen(false); };
+
+  const removeDeadline = () => {
+    setField("deadline", null);
+    setIsDeadlineModalOpen(false);
+  };
+
   const changeTime = (type: "h" | "m", dir: number) => {
     if (type === "h") setTempDeadHours((prev) => (prev + dir + 24) % 24);
     if (type === "m") setTempDeadMins((prev) => (prev + dir * 5 + 60) % 60);
@@ -65,22 +104,32 @@ export default function GoalWizardStep1() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}><ArrowLeft size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}>
+          <ArrowLeft size={24} color={theme.colors.textSecondary} />
+        </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.colors.textPure }]}>NEW TARGET // STEP 1/2</Text>
-        <TouchableOpacity onPress={handleClose} style={styles.iconBtn}><X size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+        <TouchableOpacity onPress={handleClose} style={styles.iconBtn}>
+          <X size={24} color={theme.colors.textSecondary} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <TextInput
           style={[styles.hugeInput, { color: theme.colors.textPure }]}
-          placeholder="Название цели..." placeholderTextColor={theme.colors.textSecondary}
-          value={title} onChangeText={(val) => setField("title", val)} multiline autoFocus
+          placeholder="Название цели..."
+          placeholderTextColor={theme.colors.textSecondary}
+          value={title}
+          onChangeText={(val) => setField("title", val)}
+          multiline
+          autoFocus
         />
 
         <Text style={[styles.sectionLabel, { color: theme.colors.textSecondary }]}>PARAMETERS</Text>
 
         <TouchableOpacity style={[styles.paramCard, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]} activeOpacity={0.7} onPress={() => setIsDeadlineModalOpen(true)}>
-          <View style={[styles.iconBox, { borderColor: theme.colors.borderLight }]}><Calendar size={20} color={theme.colors.textPure} /></View>
+          <View style={[styles.iconBox, { borderColor: theme.colors.borderLight }]}>
+            <Calendar size={20} color={theme.colors.textPure} />
+          </View>
           <View style={styles.paramInfo}>
             <Text style={[styles.paramTitle, { color: theme.colors.textPure }]}>Set Deadline</Text>
             <Text style={[styles.paramSub, { color: deadline ? theme.colors.accentPrimary : theme.colors.textSecondary }]}>
@@ -90,9 +139,10 @@ export default function GoalWizardStep1() {
           <ChevronRight size={20} color={theme.colors.textSecondary} />
         </TouchableOpacity>
 
-        {/* КАРТОЧКА ВЫБОРА ДРУЗЕЙ */}
         <TouchableOpacity style={[styles.paramCard, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]} activeOpacity={0.7} onPress={() => setIsFriendModalOpen(true)}>
-          <View style={[styles.iconBox, { borderColor: theme.colors.borderLight }]}><Users size={20} color={theme.colors.textPure} /></View>
+          <View style={[styles.iconBox, { borderColor: theme.colors.borderLight }]}>
+            <Users size={20} color={theme.colors.textPure} />
+          </View>
           <View style={styles.paramInfo}>
             <Text style={[styles.paramTitle, { color: theme.colors.textPure }]}>Assign Team / Friends</Text>
             <Text style={[styles.paramSub, { color: assigneeIds.length > 0 ? theme.colors.p4 : theme.colors.textSecondary }]}>
@@ -110,14 +160,15 @@ export default function GoalWizardStep1() {
         </TouchableOpacity>
       </View>
 
-      {/* МОДАЛКА ДРУЗЕЙ */}
       <Modal visible={isFriendModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsFriendModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsFriendModalOpen(false)} />
           <View style={[styles.modalSheet, { backgroundColor: theme.colors.background, maxHeight: "80%" }]}>
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>СИНДИКАТ // КОМАНДА</Text>
-              <TouchableOpacity onPress={() => setIsFriendModalOpen(false)}><X size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsFriendModalOpen(false)}>
+                <X size={24} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
             </View>
             <EnhancedFriendPicker theme={theme} selectedUserIds={assigneeIds} onToggle={toggleAssignee} />
             <TouchableOpacity style={[styles.confirmBtn, { backgroundColor: theme.colors.accentPrimary, marginTop: 16 }]} onPress={() => setIsFriendModalOpen(false)}>
@@ -127,14 +178,15 @@ export default function GoalWizardStep1() {
         </View>
       </Modal>
 
-      {/* МОДАЛКА ДЕДЛАЙНА (Без изменений) */}
       <Modal visible={isDeadlineModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsDeadlineModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsDeadlineModalOpen(false)} />
           <View style={[styles.modalSheet, { backgroundColor: theme.colors.background }]}>
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: theme.colors.textPure }]}>SET DEADLINE</Text>
-              <TouchableOpacity onPress={() => setIsDeadlineModalOpen(false)}><X size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsDeadlineModalOpen(false)}>
+                <X size={24} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
             </View>
             <Text style={[styles.sectionLabel, { color: theme.colors.textSecondary, marginBottom: 12, textAlign: "center" }]}>ВЫБОР ДАТЫ</Text>
             <View style={styles.ribbonContainer}>
@@ -155,15 +207,23 @@ export default function GoalWizardStep1() {
             <Text style={[styles.sectionLabel, { color: theme.colors.textSecondary, marginTop: 24, textAlign: "center" }]}>ВЫБОР ВРЕМЕНИ</Text>
             <View style={styles.timeSection}>
               <View style={styles.timeColumn}>
-                <TouchableOpacity onPress={() => changeTime("h", 1)} style={styles.timeControlBtn}><ChevronUp size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+                <TouchableOpacity onPress={() => changeTime("h", 1)} style={styles.timeControlBtn}>
+                  <ChevronUp size={24} color={theme.colors.textSecondary} />
+                </TouchableOpacity>
                 <Text style={[styles.timeDigits, { color: theme.colors.textPure }]}>{tempDeadHours.toString().padStart(2, "0")}</Text>
-                <TouchableOpacity onPress={() => changeTime("h", -1)} style={styles.timeControlBtn}><ChevronDown size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+                <TouchableOpacity onPress={() => changeTime("h", -1)} style={styles.timeControlBtn}>
+                  <ChevronDown size={24} color={theme.colors.textSecondary} />
+                </TouchableOpacity>
               </View>
               <Text style={[styles.timeColon, { color: theme.colors.textSecondary }]}>:</Text>
               <View style={styles.timeColumn}>
-                <TouchableOpacity onPress={() => changeTime("m", 1)} style={styles.timeControlBtn}><ChevronUp size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+                <TouchableOpacity onPress={() => changeTime("m", 1)} style={styles.timeControlBtn}>
+                  <ChevronUp size={24} color={theme.colors.textSecondary} />
+                </TouchableOpacity>
                 <Text style={[styles.timeDigits, { color: theme.colors.textPure }]}>{tempDeadMins.toString().padStart(2, "0")}</Text>
-                <TouchableOpacity onPress={() => changeTime("m", -1)} style={styles.timeControlBtn}><ChevronDown size={24} color={theme.colors.textSecondary} /></TouchableOpacity>
+                <TouchableOpacity onPress={() => changeTime("m", -1)} style={styles.timeControlBtn}>
+                  <ChevronDown size={24} color={theme.colors.textSecondary} />
+                </TouchableOpacity>
               </View>
             </View>
             <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>

@@ -41,10 +41,10 @@ import User from "../../database/models/User";
 
 import { useThemeStore } from "../../store/themeStore";
 import { useAuthStore } from "../../store/authStore";
+import { syncData } from "../../database/sync";
 
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
-// --- КОМПОНЕНТЫ ВЫБОРА ДРУЗЕЙ ---
 const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
   if (users.length === 0) {
     return (
@@ -85,7 +85,6 @@ const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
 const EnhancedFriendPicker = withObservables(["currentUserId"], ({ currentUserId }: any) => ({
   users: database.get<User>("users").query(Q.where("id", Q.notEq(currentUserId))).observe(),
 }))(FriendPickerList as any);
-
 
 const MemberAvatarPreview = ({ user, member, theme, index }: any) => {
   const roleColor = member.role === "owner" ? theme.colors.accentPrimary : theme.colors.textSecondary;
@@ -136,11 +135,9 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
   const [isDeepEditOpen, setIsDeepEditOpen] = useState(false);
   const [editData, setEditData] = useState<any>(null);
 
-  // Стейты для управления друзьями
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [manageAssigneeIds, setManageAssigneeIds] = useState<string[]>([]);
 
-  // Владелец может управлять правами
   const isOwner = goal.ownerId === currentUserId;
   const isSoloGoal = goalMembers.length <= 1;
 
@@ -179,10 +176,11 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
     await database.write(async () => {
       await task.update((t) => (t.status = t.status === "completed" ? "in_progress" : "completed"));
     });
+    syncData();
   };
 
   const handleOpenManage = () => {
-    setIsCollabModalOpen(false); // Закрываем окно текущих участников
+    setIsCollabModalOpen(false);
     const existingIds = goalMembers.map((m: GoalMember) => m.userId).filter((id: string) => id !== currentUserId);
     setManageAssigneeIds(existingIds);
     setIsManageModalOpen(true);
@@ -205,22 +203,21 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
 
       const batches: any[] = [];
 
-      // Удаляем лишних
       for (const m of toDelete) batches.push(m.prepareMarkAsDeleted());
 
-      // Добавляем новых
-            for (const userId of toAdd) {
-              batches.push(membersTable.prepareCreate((m) => {
-                m.goalId = goal.id;
-                m.userId = userId;
-                m.role = "editor"; // ✅ ИСПРАВЛЕНО
-                m.joinedAt = new Date();
-              }));
-            }
+      for (const userId of toAdd) {
+        batches.push(membersTable.prepareCreate((m) => {
+          m.goalId = goal.id;
+          m.userId = userId;
+          m.role = "editor";
+          m.joinedAt = new Date();
+        }));
+      }
 
       if (batches.length > 0) await database.batch(...batches);
     });
     setIsManageModalOpen(false);
+    syncData();
   };
 
   const openDeepEdit = () => {
@@ -326,6 +323,7 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
       if (batches.length > 0) await database.batch(...batches);
     });
     setIsDeepEditOpen(false);
+    syncData();
   };
 
   return (
@@ -456,7 +454,6 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
         </View>
       </ScrollView>
 
-      {/* Модалка со списком текущих участников */}
       <Modal visible={isCollabModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsCollabModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsCollabModalOpen(false)} />
@@ -498,7 +495,6 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
         </View>
       </Modal>
 
-      {/* Новая модалка для изменения состава (Синдикат) */}
       <Modal visible={isManageModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsManageModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsManageModalOpen(false)} />

@@ -31,7 +31,6 @@ import Animated, {
   withDelay,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-
 import { withObservables } from "@nozbe/watermelondb/react";
 import { Q } from "@nozbe/watermelondb";
 import { database } from "../../database";
@@ -40,14 +39,13 @@ import Stage from "../../database/models/Stage";
 import Task from "../../database/models/Task";
 import GoalMember from "../../database/models/GoalMember";
 import User from "../../database/models/User";
-
 import { useThemeStore } from "../../store/themeStore";
 import { useGoalWizardStore } from "../../store/goalWizardStore";
 import { useAuthStore } from "../../store/authStore";
+import { syncData } from "../../database/sync";
 
 const API_URL = "http://89.150.35.170/api";
 
-// --- КОМПОНЕНТЫ ВЫБОРА ДРУЗЕЙ ---
 const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
   if (users.length === 0)
     return (
@@ -70,12 +68,8 @@ const FriendPickerList = ({ users, selectedUserIds, onToggle, theme }: any) => {
             style={[
               styles.btnSecondary,
               {
-                backgroundColor: isSelected
-                  ? theme.colors.p4 + "15"
-                  : theme.colors.surfaceCard,
-                borderColor: isSelected
-                  ? theme.colors.p4
-                  : theme.colors.borderMain,
+                backgroundColor: isSelected ? theme.colors.p4 + "15" : theme.colors.surfaceCard,
+                borderColor: isSelected ? theme.colors.p4 : theme.colors.borderMain,
               },
             ]}
             onPress={() => onToggle(u)}
@@ -135,8 +129,6 @@ export default function GoalWizardStep2() {
   const [isFriendModalOpen, setIsFriendModalOpen] = useState(false);
   const [newInputText, setNewInputText] = useState("");
   const [selectedStageIdForTask, setSelectedStageIdForTask] = useState<string | null>(null);
-
-  // Локальный стейт для выбранных друзей
   const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
 
   const pulse1 = useSharedValue(0.3);
@@ -167,7 +159,6 @@ export default function GoalWizardStep2() {
 
     try {
       await database.write(async () => {
-        // 1. Создаем Цель
         const newGoal = await database.get<Goal>("goals").create((g) => {
           g.text = title;
           g.ownerId = currentUserId;
@@ -177,7 +168,6 @@ export default function GoalWizardStep2() {
 
         const batches: any[] = [];
 
-        // 2. Создаем Участника (Себя как Владельца)
         batches.push(
           database.get<GoalMember>("goal_members").prepareCreate((m) => {
             m.goalId = newGoal.id;
@@ -187,19 +177,17 @@ export default function GoalWizardStep2() {
           })
         );
 
-        // 3. Создаем Участников (Друзей)
-                for (const friendId of assigneeIds) {
-                  batches.push(
-                    database.get<GoalMember>("goal_members").prepareCreate((m) => {
-                      m.goalId = newGoal.id;
-                      m.userId = friendId;
-                      m.role = "editor"; // ✅ ИСПРАВЛЕНО НА ВАЛИДНОЕ ЗНАЧЕНИЕ
-                      m.joinedAt = new Date();
-                    })
-                  );
-                }
+        for (const friendId of assigneeIds) {
+          batches.push(
+            database.get<GoalMember>("goal_members").prepareCreate((m) => {
+              m.goalId = newGoal.id;
+              m.userId = friendId;
+              m.role = "editor";
+              m.joinedAt = new Date();
+            })
+          );
+        }
 
-        // 4. Создаем Этапы и Задачи
         for (let i = 0; i < stages.length; i++) {
           const stageData = stages[i];
 
@@ -240,6 +228,7 @@ export default function GoalWizardStep2() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       resetWizard();
       router.navigate("/(tabs)/goals");
+      syncData();
     } catch (error) {
       console.error(error);
       Alert.alert("Ошибка", "Не удалось сохранить цель");
@@ -394,7 +383,6 @@ export default function GoalWizardStep2() {
           </TouchableOpacity>
         )}
 
-        {/* БЛОК СИНДИКАТА */}
         <View style={{ marginTop: 24 }}>
           <Text style={[styles.dividerText, { color: theme.colors.textSecondary, marginBottom: 12, paddingHorizontal: 0 }]}>NETWORK // ACCESS</Text>
           <TouchableOpacity
@@ -428,7 +416,6 @@ export default function GoalWizardStep2() {
         </TouchableOpacity>
       </View>
 
-      {/* Модалка добавления этапа */}
       <Modal visible={isAddStageModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsAddStageModalOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsAddStageModalOpen(false)} />
@@ -442,7 +429,6 @@ export default function GoalWizardStep2() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Модалка добавления задачи */}
       <Modal visible={isAddTaskModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsAddTaskModalOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsAddTaskModalOpen(false)} />
@@ -464,7 +450,6 @@ export default function GoalWizardStep2() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Модалка выбора друзей (Синдикат) */}
       <Modal visible={isFriendModalOpen} transparent={true} animationType="slide" onRequestClose={() => setIsFriendModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setIsFriendModalOpen(false)} />

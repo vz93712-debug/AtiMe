@@ -10,13 +10,11 @@ import { useRouter } from "expo-router";
 import { Target, Flag, ChevronRight, Crown } from "lucide-react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { of } from "rxjs";
-
 import { withObservables } from "@nozbe/watermelondb/react";
 import { Q } from "@nozbe/watermelondb";
 import { database } from "../../database";
 import Goal from "../../database/models/Goal";
 import Task from "../../database/models/Task";
-
 import { useThemeStore } from "../../store/themeStore";
 import { useAuthStore } from "../../store/authStore";
 
@@ -37,14 +35,12 @@ const GoalCard = ({
   currentUserIcon: string;
   currentUserId: string;
 }) => {
-  // Безопасный подсчет (если tasks еще не подгрузились)
   const safeTasks = tasks || [];
   const totalTasks = safeTasks.length;
   const completedTasks = safeTasks.filter((t) => t.status === "completed").length;
   const progressPercent =
     totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
 
-  // Пока хардкодим отображение себя как владельца (в будущем можно вытаскивать реальных GoalMembers)
   const collaborators = [
     { id: currentUserId, name: "You", avatar: currentUserIcon, role: "owner" },
   ];
@@ -161,12 +157,10 @@ const GoalCard = ({
   );
 };
 
-// Реактивно подписываемся на саму цель и на все её задачи (чтобы обновлять прогресс-бар)
 const EnhancedGoalCard = withObservables(
   ["goal"],
   ({ goal }: { goal: Goal }) => ({
     goal,
-    // Если по какой-то причине relation tasks не определен, возвращаем пустой массив
     tasks: goal.tasks ? goal.tasks.observeWithColumns(["status"]) : of([]),
   })
 )(GoalCard as any);
@@ -222,7 +216,6 @@ const GoalsList = ({
   );
 };
 
-// Подписываемся на коллекцию goals в зависимости от активного таба
 const EnhancedGoalsList = withObservables(
   ["activeTab"],
   ({ activeTab }: { activeTab: string }) => ({

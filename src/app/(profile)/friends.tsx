@@ -11,24 +11,19 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronLeft, UserPlus, Check, X, Search, UserCheck, Clock } from "lucide-react-native";
-
-// WATERMELON DB & RXJS
 import { withObservables } from "@nozbe/watermelondb/react";
 import { Q } from "@nozbe/watermelondb";
 import { database } from "../../database";
 import Friend from "../../database/models/Friend";
 import User from "../../database/models/User";
 import { map } from "rxjs/operators";
-
 import { useThemeStore } from "../../store/themeStore";
 import { useAuthStore } from "../../store/authStore";
+import { syncData } from "../../database/sync";
 
 type TabType = "friends" | "requests";
 const API_URL = "http://89.150.35.170/api";
 
-// ==========================================
-// 1. КОМПОНЕНТ ДРУГА / ЗАЯВКИ
-// ==========================================
 const FriendItem = ({ friendRecord, userObj, theme, isRequest }: any) => {
   const handleAccept = async () => {
     await database.write(async () => {
@@ -36,15 +31,16 @@ const FriendItem = ({ friendRecord, userObj, theme, isRequest }: any) => {
         f.status = "accepted";
       });
     });
+    syncData();
   };
 
   const handleRemoveOrDecline = async () => {
     await database.write(async () => {
       await friendRecord.markAsDeleted();
     });
+    syncData();
   };
 
-  // 🛡️ ЗАЩИТА ОТ ПРИЗРАКОВ: Если юзер еще не успел записаться в локальную БД при синке
   if (!userObj) {
     return (
       <View style={[styles.userCard, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain, opacity: 0.6 }]}>
@@ -95,7 +91,6 @@ const FriendItem = ({ friendRecord, userObj, theme, isRequest }: any) => {
   );
 };
 
-// 🛡️ МЯГКОЕ НАБЛЮДЕНИЕ: Ищем юзера через query, чтобы не падать, если его пока нет
 const EnhancedFriendItem = withObservables(["friendRecord", "currentUserId"], ({ friendRecord, currentUserId }: any) => {
   const targetUserId = friendRecord.userFromId === currentUserId ? friendRecord.userToId : friendRecord.userFromId;
 
@@ -107,9 +102,6 @@ const EnhancedFriendItem = withObservables(["friendRecord", "currentUserId"], ({
   return { friendRecord, userObj: targetUserObservable };
 })(FriendItem as any);
 
-// ==========================================
-// 2. КОМПОНЕНТ РЕЗУЛЬТАТА ПОИСКА
-// ==========================================
 const SearchResultItem = ({ userObj, allRelations, currentUserId, theme }: any) => {
   const initials = userObj.iconText || userObj.username.substring(0, 2).toUpperCase();
 
@@ -126,6 +118,7 @@ const SearchResultItem = ({ userObj, allRelations, currentUserId, theme }: any) 
           f.status = "pending";
         });
       });
+      syncData();
       Alert.alert("Success", `Request sent to ${userObj.username}`);
     } catch (error) {
       console.error(error);
@@ -163,9 +156,6 @@ const SearchResultItem = ({ userObj, allRelations, currentUserId, theme }: any) 
   );
 };
 
-// ==========================================
-// 3. ОСНОВНОЙ ЭКРАН
-// ==========================================
 const FriendsListContent = ({ acceptedFriends, pendingRequests, allRelations, currentUserId }: any) => {
   const theme = useThemeStore((s) => s.getActiveTheme());
   const router = useRouter();
@@ -186,7 +176,6 @@ const FriendsListContent = ({ acceptedFriends, pendingRequests, allRelations, cu
       setIsLoading(true);
       const lowerQuery = trimmedQuery.toLowerCase();
 
-      // 1. Локальный поиск
       const localUsers = await database.get<User>("users").query().fetch();
       const filteredLocally = localUsers.filter((u) =>
         u.id !== currentUserId &&
@@ -194,7 +183,6 @@ const FriendsListContent = ({ acceptedFriends, pendingRequests, allRelations, cu
       );
       setSearchResults(filteredLocally);
 
-      // 2. Поиск через бэкенд
       try {
         const { token } = useAuthStore.getState();
         const isEmail = trimmedQuery.includes('@');
@@ -319,9 +307,6 @@ const FriendsListContent = ({ acceptedFriends, pendingRequests, allRelations, cu
   );
 };
 
-// ==========================================
-// HOC: ПОДПИСКИ
-// ==========================================
 const EnhancedFriendsList = withObservables(["currentUserId"], ({ currentUserId }: { currentUserId: string }) => ({
   acceptedFriends: database.get<Friend>("friends").query(
     Q.where("status", "accepted"),
