@@ -1,50 +1,53 @@
-# Welcome to your Expo app 👋
+# AtiMe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Обзор
+AtiMe — это приложение для повышения продуктивности, отслеживания целей и совместной работы, построенное на архитектуре offline-first с использованием React Native и Expo. Основой архитектуры является локальное хранение данных через WatermelonDB, что обеспечивает мгновенный отклик интерфейса и доступность приложения без подключения к сети, а также кастомный механизм двунаправленной синхронизации с централизованным бэкендом.
 
-## Get started
+## Технологический стек
+* **Фреймворк**: React Native, Expo (SDK 50+), Expo Router
+* **Язык**: TypeScript
+* **Локальная БД**: WatermelonDB (адаптер SQLite)
+* **Управление состоянием**: Zustand (Auth, Theme, Wizard)
+* **Анимации**: React Native Reanimated
+* **Аутентификация**: JWT (Access/Refresh токены), Google Sign-In, Гостевой/Локальный режим
+* **Иконки**: Lucide React Native
 
-1. Install dependencies
+## Архитектура ядра
 
-   ```bash
-   npm install
-   ```
+### 1. Offline-First и Синхронизация
+Все операции чтения и записи выполняются в локальной инстанции WatermelonDB. Данные синхронизируются с бэкендом (`http://89.150.35.170/api`) с использованием встроенной функции `synchronize` из WatermelonDB.
 
-2. Start the app
+* **PUSH**: Извлекает локально созданные, обновленные и удаленные записи и отправляет их на бэкенд. Вызывается неявно после любой транзакции, изменяющей локальную базу данных.
+* **PULL**: Запрашивает инкрементальные изменения с бэкенда, используя временную метку `last_pulled_at`.
+* **Auto-Sync**: Управляется хуком `useAutoSync`, который срабатывает при изменении состояния приложения (например, при возврате в активный режим) или через заданные интервалы времени.
 
-   ```bash
-   npx expo start
-   ```
+### 2. Процесс аутентификации
+Приложение поддерживает стандартную аутентификацию (Email/Пароль), Google OAuth и «Гостевой режим».
 
-In the output, you'll find options to open the app in a
+* В гостевом режиме в хранилище Zustand внедряется локальный пользователь-заглушка (`id: "local_guest"`).
+* Функции синхронизации явно проверяют наличие JWT токена. Если токен отсутствует (гостевой режим), сетевые запросы блокируются, при этом локальная база данных продолжает работать в штатном режиме.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 3. Модели данных
+* `Goal`: Стратегические цели верхнего уровня.
+* `Stage`: Подкатегории или этапы в рамках цели.
+* `Task`: Гранулярные задачи. Поддерживают повторяющиеся паттерны (`cron`), дедлайны и связи с целями/этапами.
+* `HabitExecution`: Журнал выполнения повторяющихся задач (стрики).
+* `Material`: Записи базы знаний (заметки, ссылки, видео).
+* `GoalMember` / `Friend`: Контроль доступа и сетевые связи для совместной работы («Синдикат»).
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Структура проекта
+```text
+src/
+├── app/                  # Файловая маршрутизация Expo Router
+│   ├── (auth)/           # Экраны аутентификации (Логин, Регистрация)
+│   ├── (tabs)/           # Основные вкладки (Inbox, Goals, Knowledge)
+│   ├── (profile)/        # Профиль и управление списком друзей
+│   ├── goal/             # Создание и детальный просмотр целей
+│   └── focus/            # Модуль таймера фокуса
+├── components/           # Переиспользуемые UI-компоненты
+├── database/             # Конфигурация WatermelonDB
+│   ├── models/           # Схемы БД и классы моделей
+│   ├── index.ts          # Инициализация БД
+│   └── sync.ts           # Логика Push/Pull синхронизации
+├── hooks/                # Кастомные React-хуки (например, useAutoSync)
+└── store/                # Хранилища Zustand (authStore, themeStore и т.д.)
