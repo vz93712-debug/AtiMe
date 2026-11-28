@@ -1,0 +1,48 @@
+# R2: каждый PR проходит эти проверки, красный CI блокирует merge.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: app (tsc, eslint, jest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: npm ci (без флагов, NFR-06)
+        run: npm ci
+      - name: TypeScript (FE-3)
+        run: npm run typecheck
+      - name: ESLint (FE-1, FE-2, FE-3, FE-4, FE-6, FE-9)
+        run: npm run lint
+      - name: Jest
+        run: npm test -- --ci
+
+  gitleaks:
+    name: gitleaks (FE-9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Поиск секретов во всей истории
+        run: >
+          docker run --rm -v "${{ github.workspace }}:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.28.0
+          git /repo --redact --verbose --config /repo/.gitleaks.toml
