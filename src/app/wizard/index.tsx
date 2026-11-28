@@ -37,6 +37,7 @@ import Task from "../../database/models/Task";
 import Goal from "../../database/models/Goal";
 import Stage from "../../database/models/Stage";
 import User from "../../database/models/User";
+import * as Crypto from "expo-crypto";
 
 import { useThemeStore } from "../../store/themeStore";
 import { useWizardStore } from "../../store/wizardStore";
@@ -379,6 +380,9 @@ export default function WizardIndexScreen() {
           t.stageId = stageId || null;
         });
       } else {
+        // Общий идентификатор связывает копии задачи у друзей (Синдикат)
+        const groupId = assigneeIds.length > 0 ? Crypto.randomUUID() : null;
+
         // 1. Создаем задачу для себя
         await tasks.create((t) => {
           t.text = title;
@@ -1036,7 +1040,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
   modalSheet: {

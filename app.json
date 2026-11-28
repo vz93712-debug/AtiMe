@@ -29,14 +29,15 @@
     },
     "plugins": [
       "expo-router",
-      "@react-native-google-signin/google-signin",
       "@lovesworking/watermelondb-expo-plugin-sdk-52-plus",
       [
         "expo-build-properties",
         {
           "android": {
             "packagingOptions": {
-              "pickFirst": ["**/libc++_shared.so"]
+              "pickFirst": [
+                "**/libc++_shared.so"
+              ]
             }
           }
         }

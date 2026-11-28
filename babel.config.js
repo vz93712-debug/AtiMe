@@ -1,10 +1,9 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: ["babel-preset-expo"],
-    plugins: [
-      ["@babel/plugin-proposal-decorators", { legacy: true }],
-      "react-native-reanimated/plugin",
-    ],
+    // С SDK 58 пресет сам подключает декораторы (нужны моделям WatermelonDB)
+    // и плагин worklets для Reanimated 4. Отдельный
+    // @babel/plugin-proposal-decorators ломает поля моделей с `!`.
+    presets: [["babel-preset-expo", { decorators: { legacy: true } }]],
   };
 };

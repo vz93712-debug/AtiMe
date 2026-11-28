@@ -174,7 +174,7 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
     const task = tasks.find((t: Task) => t.id === taskId);
     if (!task) return;
     await database.write(async () => {
-      await task.update((t) => (t.status = t.status === "completed" ? "in_progress" : "completed"));
+      await task.update((t: Task) => (t.status = t.status === "completed" ? "in_progress" : "completed"));
     });
     syncData();
   };
@@ -288,7 +288,7 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
           currentStageId = newS.id;
         } else {
           const existingS = stages.find((s: Stage) => s.id === ds.id);
-          if (existingS) batches.push(existingS.prepareUpdate((s) => { s.text = ds.title; s.order = i; }));
+          if (existingS) batches.push(existingS.prepareUpdate((s: Stage) => { s.text = ds.title; s.order = i; }));
         }
 
         const draftTaskIds = ds.tasks.map((t: any) => t.id);
@@ -316,7 +316,7 @@ const GoalDetailsContent = ({ goal, stages, tasks, goalMembers, currentUserId }:
             );
           } else {
             const existingT = tasks.find((t: Task) => t.id === dt.id);
-            if (existingT && existingT.text !== dt.title) batches.push(existingT.prepareUpdate((t) => (t.text = dt.title)));
+            if (existingT && existingT.text !== dt.title) batches.push(existingT.prepareUpdate((t: Task) => (t.text = dt.title)));
           }
         }
       }
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
   modalSheet: {

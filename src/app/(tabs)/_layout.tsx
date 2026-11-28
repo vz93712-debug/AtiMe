@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: { flex: 1, justifyContent: "flex-end" },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
   modalSheet: {

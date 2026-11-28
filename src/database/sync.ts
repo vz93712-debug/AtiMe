@@ -188,9 +188,10 @@ export async function syncData(): Promise<boolean> {
         for (const table of Object.keys(changes)) {
           if (!SYNCABLE_TABLES.includes(table)) continue;
 
-          const created = changes[table].created.map(transformToBackend);
-          const updated = changes[table].updated.map(transformToBackend);
-          const deleted = changes[table].deleted;
+          const tableChanges = (changes as Record<string, any>)[table];
+          const created = tableChanges.created.map(transformToBackend);
+          const updated = tableChanges.updated.map(transformToBackend);
+          const deleted = tableChanges.deleted;
 
           if (created.length > 0 || updated.length > 0 || deleted.length > 0) {
             hasActualChanges = true;
