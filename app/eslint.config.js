@@ -39,7 +39,15 @@ const FE9_MESSAGE = "FE-9: URL и ключи живут только в src/shar
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ["dist/*", "coverage/*", "tools/fixtures/**"],
+    ignores: [
+      "dist/*",
+      "coverage/*",
+      "tools/fixtures/**",
+      // Код, который генерирует ubrn из Rust-крейта core/ffi
+      "modules/atime-core-native/src/**",
+      "modules/atime-core-native/android/**",
+      "modules/atime-core-native/ios/**",
+    ],
   },
   {
     files: ["src/**/*.{ts,tsx,js,jsx}"],

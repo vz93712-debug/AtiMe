@@ -1,0 +1,182 @@
+{
+  "function": "local_date",
+  "rules": [
+    "R-TIME-1",
+    "R-TIME-2",
+    "R-TIME-3"
+  ],
+  "oracle": "Python zoneinfo, core/tests/vectors/gen_local_date.py",
+  "cases": [
+    {
+      "name": "R-TIME-2: суббота 01:30 при границе 04:00 засчитывается в пятницу",
+      "moment": "2026-11-28T01:30:00+03:00",
+      "moment_ms": 1795818600000,
+      "timezone": "Europe/Moscow",
+      "day_start": "04:00",
+      "expect": "2026-11-27"
+    },
+    {
+      "name": "ровно граница дня — уже новый день",
+      "moment": "2026-11-28T04:00:00+03:00",
+      "moment_ms": 1795827600000,
+      "timezone": "Europe/Moscow",
+      "day_start": "04:00",
+      "expect": "2026-11-28"
+    },
+    {
+      "name": "за миллисекунду до границы — ещё вчера",
+      "moment": "2026-11-28T03:59:59.999+03:00",
+      "moment_ms": 1795827599999,
+      "timezone": "Europe/Moscow",
+      "day_start": "04:00",
+      "expect": "2026-11-27"
+    },
+    {
+      "name": "граница 00:00 — обычная календарная дата",
+      "moment": "2026-11-28T00:00:00+03:00",
+      "moment_ms": 1795813200000,
+      "timezone": "Europe/Moscow",
+      "day_start": "00:00",
+      "expect": "2026-11-28"
+    },
+    {
+      "name": "граница 23:59 почти целиком сдвигает день назад",
+      "moment": "2026-11-28T23:58:00+03:00",
+      "moment_ms": 1795899480000,
+      "timezone": "Europe/Moscow",
+      "day_start": "23:59",
+      "expect": "2026-11-27"
+    },
+    {
+      "name": "переход на летнее время: 03:30 после прыжка ещё до границы 04:00",
+      "moment": "2026-03-29T03:30:00+02:00",
+      "moment_ms": 1774747800000,
+      "timezone": "Europe/Berlin",
+      "day_start": "04:00",
+      "expect": "2026-03-28"
+    },
+    {
+      "name": "переход на летнее время: граница 02:30 попадает в пропущенный час",
+      "moment": "2026-03-29T03:00:00+02:00",
+      "moment_ms": 1774746000000,
+      "timezone": "Europe/Berlin",
+      "day_start": "02:30",
+      "expect": "2026-03-29"
+    },
+    {
+      "name": "переход на зимнее время: первое 01:30",
+      "moment": "2026-11-01T01:30:00-04:00",
+      "moment_ms": 1793511000000,
+      "timezone": "America/New_York",
+      "day_start": "04:00",
+      "expect": "2026-10-31"
+    },
+    {
+      "name": "переход на зимнее время: второе 01:30",
+      "moment": "2026-11-01T01:30:00-05:00",
+      "moment_ms": 1793514600000,
+      "timezone": "America/New_York",
+      "day_start": "04:00",
+      "expect": "2026-10-31"
+    },
+    {
+      "name": "R-TIME-3: тот же момент в UTC+14",
+      "moment": "2026-06-15T12:00:00+00:00",
+      "moment_ms": 1781524800000,
+      "timezone": "Pacific/Kiritimati",
+      "day_start": "00:00",
+      "expect": "2026-06-16"
+    },
+    {
+      "name": "R-TIME-3: тот же момент в UTC-11",
+      "moment": "2026-06-15T12:00:00+00:00",
+      "moment_ms": 1781524800000,
+      "timezone": "Pacific/Pago_Pago",
+      "day_start": "00:00",
+      "expect": "2026-06-15"
+    },
+    {
+      "name": "смещение +05:30",
+      "moment": "2026-01-01T03:45:00+05:30",
+      "moment_ms": 1767219300000,
+      "timezone": "Asia/Kolkata",
+      "day_start": "04:00",
+      "expect": "2025-12-31"
+    },
+    {
+      "name": "смещение +05:45",
+      "moment": "2026-01-01T04:10:00+05:45",
+      "moment_ms": 1767219900000,
+      "timezone": "Asia/Kathmandu",
+      "day_start": "04:00",
+      "expect": "2026-01-01"
+    },
+    {
+      "name": "история пояса: Москва в 2013 году жила в UTC+4",
+      "moment": "2013-06-01T20:30:00+00:00",
+      "moment_ms": 1370118600000,
+      "timezone": "Europe/Moscow",
+      "day_start": "00:00",
+      "expect": "2013-06-02"
+    },
+    {
+      "name": "UTC",
+      "moment": "2026-11-28T12:00:00+00:00",
+      "moment_ms": 1795867200000,
+      "timezone": "UTC",
+      "day_start": "04:00",
+      "expect": "2026-11-28"
+    },
+    {
+      "name": "момент до 1970 года",
+      "moment": "1969-12-31T23:00:00+00:00",
+      "moment_ms": -3600000,
+      "timezone": "UTC",
+      "day_start": "00:00",
+      "expect": "1969-12-31"
+    },
+    {
+      "name": "31 декабря через границу дня в новогоднюю ночь",
+      "moment": "2027-01-01T02:00:00+03:00",
+      "moment_ms": 1798758000000,
+      "timezone": "Europe/Moscow",
+      "day_start": "04:00",
+      "expect": "2026-12-31"
+    },
+    {
+      "name": "неизвестный пояс",
+      "moment_ms": 0,
+      "timezone": "Mars/Olympus_Mons",
+      "day_start": "04:00",
+      "expect_error": "invalid_timezone"
+    },
+    {
+      "name": "смещение вместо имени IANA",
+      "moment_ms": 0,
+      "timezone": "+03:00",
+      "day_start": "04:00",
+      "expect_error": "invalid_timezone"
+    },
+    {
+      "name": "граница без ведущего нуля",
+      "moment_ms": 0,
+      "timezone": "UTC",
+      "day_start": "4:00",
+      "expect_error": "invalid_day_start"
+    },
+    {
+      "name": "граница 24:00",
+      "moment_ms": 0,
+      "timezone": "UTC",
+      "day_start": "24:00",
+      "expect_error": "invalid_day_start"
+    },
+    {
+      "name": "момент за пределами календаря",
+      "moment_ms": 9223372036854775807,
+      "timezone": "UTC",
+      "day_start": "04:00",
+      "expect_error": "moment_out_of_range"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 
 ```text
 app/        Expo-клиент (React Native, TypeScript, WatermelonDB)
-core/       atime-core — движок правил на Rust (ADR-004)
+core/       atime-core — движок правил на Rust (ADR-004), core/ffi — привязки UniFFI
 contracts/  openapi.yaml — единственный источник API-контракта
 docs/       проектная документация v2
 ```
@@ -48,6 +48,33 @@ cargo test              # из корня репозитория
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
+
+## Движок в приложении (спайк R4)
+
+`atime-core` попадает в приложение как Turbo Module `app/modules/atime-core-native`:
+крейт `core/ffi` экспортирует функции через UniFFI, а `uniffi-bindgen-react-native`
+(ubrn) собирает статическую библиотеку для каждого ABI и генерирует обвязку на TS и C++.
+Сгенерированная обвязка лежит в репозитории, собранные `.a` — нет.
+
+Один раз на машине разработчика:
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo install cargo-ndk
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/<версия>"
+```
+
+Перед нативной сборкой приложения и после каждого изменения в `core/`:
+
+```bash
+cd app
+npm run engine:android            # cargo ndk + обновление обвязки
+npx expo run:android --variant release
+adb shell am start -a android.intent.action.VIEW -d "atime://dev/engine"
+```
+
+Экран `atime://dev/engine` показывает версию движка, сегодняшний локальный день
+и проверку правила R-TIME-2.
 
 ## Контракт API
 

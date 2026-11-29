@@ -1,0 +1,35 @@
+{
+  "name": "atime-core-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turbo Module с движком atime-core (Rust, UniFFI). Код в cpp/, android/, ios/ и src/ генерирует ubrn.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vz93712-debug/AtiMe.git",
+    "directory": "app/modules/atime-core-native"
+  },
+  "main": "src/index.tsx",
+  "react-native": "src/index.tsx",
+  "types": "src/index.tsx",
+  "scripts": {
+    "ubrn:android": "ubrn build android --config ubrn.config.yaml --and-generate --release",
+    "ubrn:generate": "ubrn generate jsi bindings --library --ts-dir src/generated --cpp-dir cpp/generated",
+    "ubrn:clean": "rm -rf cpp/ android/ ios/ src/ *.podspec"
+  },
+  "dependencies": {
+    "@ubjs/core": "0.31.0-8",
+    "uniffi-bindgen-react-native": "0.31.0-8"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "codegenConfig": {
+    "name": "AtimeCoreNativeSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.pofigizttt.atime.corenative"
+    }
+  }
+}

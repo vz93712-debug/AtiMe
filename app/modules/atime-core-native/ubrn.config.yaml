@@ -1,0 +1,16 @@
+# Сборка Turbo Module из Rust-крейта core/ffi (ADR-004, спайк R4).
+# Запуск на машине с Android NDK и cargo-ndk: npm run ubrn:android
+rust:
+  # Корень Cargo-воркспейса монорепозитория
+  directory: ../../..
+  manifestPath: core/ffi/Cargo.toml
+bindings:
+  cpp: cpp/generated
+  ts: src/generated
+android:
+  # Телефоны (arm64) и эмулятор на Mac с Apple Silicon (arm64), x86_64 — для CI-эмулятора
+  targets:
+    - arm64-v8a
+    - x86_64
+  apiLevel: 24
+  useSharedLibrary: false
