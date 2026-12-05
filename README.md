@@ -81,6 +81,11 @@ adb shell am start -a android.intent.action.VIEW -d "atime://dev/engine"
 Экран `atime://dev/engine` показывает версию движка, сегодняшний локальный день
 и проверку правила R-TIME-2.
 
+Та же сборка идёт в GitHub Actions (`.github/workflows/android.yml`): на каждом push
+в `main`, в PR с изменениями в `core/`, `app/modules/`, `app/plugins/`, `app.json` или
+зависимостях, и вручную через «Run workflow». Release APK под arm64-v8a лежит в
+артефактах прогона 14 дней, его можно поставить на телефон.
+
 ABI задаются в двух местах, и списки должны совпадать: `buildArchs` в `app/app.json`
 и `android.targets` в `ubrn.config.yaml`. Сейчас это arm64-v8a, armeabi-v7a и x86_64.
 
