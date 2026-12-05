@@ -68,7 +68,7 @@ const ProfileContent = ({ completedTasksCount, activeGoalsCount }: any) => {
         <View style={styles.userInfo}>
           <View style={[styles.avatar, { backgroundColor: theme.colors.surfaceCard, borderColor: theme.colors.borderMain }]}>
             <Text style={{ fontSize: 28, fontWeight: 'bold', color: theme.colors.textSecondary }}>
-              {isGuest ? "G" : user?.iconText || user?.username?.substring(0, 2).toUpperCase() || "??"}
+              {isGuest ? "G" : user?.icon_text || user?.username?.substring(0, 2).toUpperCase() || "??"}
             </Text>
           </View>
           <Text style={[styles.userName, { color: theme.colors.textPure }]}>{isGuest ? "GUEST IDENTITY" : user?.username || "UNKNOWN USER"}</Text>

@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   saveBtn: { flexDirection: "row", height: 60, borderRadius: 16, borderWidth: 1, justifyContent: "center", alignItems: "center" },
   saveBtnText: { fontSize: 12, fontWeight: "bold", letterSpacing: 1.5, fontFamily: "monospace" },
   modalOverlay: { flex: 1, justifyContent: "flex-end" },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 0, 0, 0.7)" },
+  modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.7)" },
   modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
   sheetTitle: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, fontFamily: "monospace" },
   sheetHeaderAlt: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },

@@ -13,10 +13,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor={theme.colors.background}
-      />
+      <StatusBar barStyle="light-content" />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -24,7 +21,10 @@ export default function RootLayout() {
           animation: "fade",
         }}
       >
-        <Stack.Screen name="(auth)" />
+        {/* У группы (auth) нет своего _layout, поэтому экраны перечислены по одному. */}
+        <Stack.Screen name="(auth)/login" />
+        <Stack.Screen name="(auth)/email-login" />
+        <Stack.Screen name="(auth)/register" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(profile)" />
         <Stack.Screen name="wizard" />

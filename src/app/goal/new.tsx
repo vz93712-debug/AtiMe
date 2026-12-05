@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   nextBtn: { flexDirection: "row", height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   nextBtnText: { fontSize: 13, fontWeight: "bold", letterSpacing: 1, fontFamily: "monospace" },
   modalOverlay: { flex: 1, justifyContent: "flex-end" },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 0, 0, 0.7)" },
+  modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.7)" },
   modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, elevation: 10 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },
   sheetTitle: { fontSize: 12, fontWeight: "bold", letterSpacing: 2, fontFamily: "monospace" },

@@ -1181,7 +1181,7 @@ const styles = StyleSheet.create({
   routinesBlock: { marginTop: 12, padding: 16, borderRadius: 16, borderWidth: 1 },
   routinesTitle: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, marginBottom: 12 },
   modalOverlay: { flex: 1, justifyContent: "flex-end" },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 0, 0, 0.7)" },
+  modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.7)" },
   modalSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, elevation: 10 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },
   sheetTitle: { fontSize: 12, fontWeight: "bold", letterSpacing: 2 },
