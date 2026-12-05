@@ -1,4 +1,5 @@
-// Задачи (FE-5). Выборку инбокса (R-INB-1) соберёт срез «Инбокс» в R8.
+// Задачи (FE-5). Выборку инбокса (R-INB-1) соберёт срез «Инбокс» в R8,
+// порядок задач на «Сегодня» задаёт движок (todayPlan).
 import { Q, type Database, type Query } from "@nozbe/watermelondb";
 
 import { systemClock, type Clock } from "../../core/clock";
@@ -68,6 +69,14 @@ export function createTaskRepo(db: Database, clock: Clock = systemClock) {
         notDeleted,
         Q.where("status", "open"),
         Q.sortBy("position", Q.asc),
+      );
+    },
+
+    /** Задачи, запланированные на день, кроме удалённых (экран «Сегодня»). */
+    queryPlannedOn(date: LocalDate): Query<Task> {
+      return tasks.query(
+        notDeleted,
+        Q.where("planned_date", requireDate("planned_date", date)),
       );
     },
 

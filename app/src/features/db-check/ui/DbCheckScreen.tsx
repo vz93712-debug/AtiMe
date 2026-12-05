@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText, Card, Screen } from "../../../shared/ui";
+import { AppText, Button, Card, Screen, showToast } from "../../../shared/ui";
 import { runDbCheck, type DbCheckReport } from "../model";
+import { seedSampleData } from "../seed";
 
 const t = ru.dev.dbCheck;
 
@@ -29,9 +31,10 @@ function Row({ label, value }: { label: string; value: string }) {
 
 /** Экран проверки R5: схема v1 открывается на устройстве, id — UUIDv7. */
 export function DbCheckScreen() {
+  const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
 
-  useEffect(() => {
+  const check = useCallback(() => {
     let alive = true;
     runDbCheck().then(
       (report) => alive && setState({ status: "ok", report }),
@@ -41,6 +44,16 @@ export function DbCheckScreen() {
       alive = false;
     };
   }, []);
+  useEffect(check, [check]);
+
+  const seed = async () => {
+    try {
+      showToast({ message: (await seedSampleData()) ? t.seeded : t.seedSkipped });
+      check();
+    } catch (err: unknown) {
+      setState({ status: "error", message: String(err) });
+    }
+  };
 
   return (
     <Screen>
@@ -66,6 +79,8 @@ export function DbCheckScreen() {
               <Row key={c.table} label={c.table} value={String(c.rows)} />
             ))}
           </Card>
+          <Button label={t.seed} onPress={() => void seed()} variant="secondary" />
+          <Button label={t.openToday} onPress={() => router.push("/today")} variant="ghost" />
         </>
       )}
     </Screen>

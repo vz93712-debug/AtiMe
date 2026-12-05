@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
-import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  View,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
+  type AccessibilityState,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 
 import { makeStyles } from "../theme";
 
@@ -10,6 +18,12 @@ type Props = {
   onLongPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** Карточка-отметка (привычка, задача) — checkbox, остальные — button. */
+  accessibilityRole?: "button" | "checkbox";
+  accessibilityState?: AccessibilityState;
+  /** Действия для TalkBack, например двухминутная отметка вместо удержания. */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -20,6 +34,10 @@ export function Card({
   onLongPress,
   accessibilityLabel,
   accessibilityHint,
+  accessibilityRole = "button",
+  accessibilityState,
+  accessibilityActions,
+  onAccessibilityAction,
   style,
   testID,
 }: Props) {
@@ -33,9 +51,12 @@ export function Card({
   }
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityState={accessibilityState}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       onPress={onPress}
       onLongPress={onLongPress}
       testID={testID}
