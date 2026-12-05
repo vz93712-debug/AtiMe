@@ -16,6 +16,13 @@ export default function WelcomeScreen() {
   // Вход через Google убран в R1 (v2 без аккаунтов до этапа M2).
   const { continueAsGuest } = useAuthStore();
 
+  // index.tsx решает, куда вести, только при старте приложения, поэтому после
+  // входа гостем переходим сами, как это делают email-login и register.
+  const handleGuest = () => {
+    continueAsGuest();
+    router.replace("/(tabs)");
+  };
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -65,7 +72,7 @@ export default function WelcomeScreen() {
           />
         </View>
 
-        <PrimaryButton title="Try as Guest (Local)" onPress={continueAsGuest} />
+        <PrimaryButton title="Try as Guest (Local)" onPress={handleGuest} />
       </View>
     </View>
   );

@@ -8,7 +8,7 @@ module.exports = {
     {
       displayName: "tooling",
       testEnvironment: "node",
-      roots: ["<rootDir>/tools"],
+      roots: ["<rootDir>/tools", "<rootDir>/plugins"],
       testMatch: ["**/*.test.js"],
       testPathIgnorePatterns: ["/fixtures/"],
     },

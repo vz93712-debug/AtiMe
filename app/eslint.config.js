@@ -135,7 +135,7 @@ module.exports = defineConfig([
   },
   {
     // Инструменты и тесты правил выполняются в Node под Jest
-    files: ["tools/**/*.js", "*.config.js", "eslint.legacy.js"],
+    files: ["tools/**/*.js", "plugins/**/*.js", "*.config.js", "eslint.legacy.js"],
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
   },
   {
