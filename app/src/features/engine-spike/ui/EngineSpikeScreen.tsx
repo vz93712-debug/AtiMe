@@ -1,19 +1,23 @@
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "react-native";
 
 import { ru } from "../../../shared/i18n/ru";
+import { makeStyles } from "../../../shared/theme";
+import { AppText, Card, Screen } from "../../../shared/ui";
 import { runEngineSpike } from "../model";
 
-const t = ru.engineSpike;
+const t = ru.dev.engineSpike;
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value} testID={label}>
+      <AppText variant="caption" tone="secondary">
+        {label}
+      </AppText>
+      <AppText style={styles.value} testID={label}>
         {value}
-      </Text>
+      </AppText>
     </View>
   );
 }
@@ -21,44 +25,37 @@ function Row({ label, value }: { label: string; value: string }) {
 /** Экран спайка R4: доказывает, что Rust-движок вызывается из release-сборки. */
 export function EngineSpikeScreen() {
   const result = useMemo(() => runEngineSpike(), []);
+  const errorText = result.ok ? null : `${result.code}: ${result.message}`;
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>{t.title}</Text>
-        {result.ok ? (
-          <>
-            <Row
-              label={t.apiVersion}
-              value={String(result.report.apiVersion)}
-            />
+    <Screen>
+      <AppText variant="title">{t.title}</AppText>
+      {result.ok ? (
+        <>
+          <Card>
+            <Row label={t.apiVersion} value={String(result.report.apiVersion)} />
             <Row label={t.timezone} value={result.report.timezone} />
             <Row label={t.today} value={result.report.today} />
-            <Text style={styles.subtitle}>{t.sampleTitle}</Text>
-            <Text style={styles.caption}>{t.sampleCaption}</Text>
+          </Card>
+          <AppText variant="heading">{t.sampleTitle}</AppText>
+          <AppText variant="caption" tone="secondary">
+            {t.sampleCaption}
+          </AppText>
+          <Card>
             <Row label={t.sampleExpected} value={result.report.sample} />
-          </>
-        ) : (
-          <Row label={t.error} value={`${result.code}: ${result.message}`} />
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          </Card>
+        </>
+      ) : (
+        <Card>
+          <AppText tone="danger">{t.error}</AppText>
+          <AppText testID={t.error}>{errorText}</AppText>
+        </Card>
+      )}
+    </Screen>
   );
 }
 
-// Временная палитра спайка; токены темы появятся в R6 (FE-7).
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#121212" },
-  container: { padding: 24, gap: 12, flexGrow: 1 },
-  title: { fontSize: 22, fontWeight: "700", color: "#FFFFFF", marginBottom: 8 },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#FFFFFF",
-    marginTop: 16,
-  },
-  caption: { fontSize: 14, color: "#C7C7C7" },
-  row: { gap: 4 },
-  label: { fontSize: 13, color: "#C7C7C7" },
-  value: { fontSize: 18, color: "#FFFFFF", fontVariant: ["tabular-nums"] },
-});
+const useStyles = makeStyles((th) => ({
+  row: { gap: th.spacing.xs, paddingVertical: th.spacing.xs },
+  value: { fontSize: 18, fontVariant: ["tabular-nums"] },
+}));

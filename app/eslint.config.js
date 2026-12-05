@@ -21,7 +21,42 @@ const allow = (from, to) => ({
 
 const FE4_MESSAGE =
   "FE-4: даты и время считает только HabitEngine (src/core). Получите их через движок.";
+const FE7_MESSAGE =
+  "FE-7: цвета только из токенов темы (src/shared/theme): useTheme() или makeStyles().";
 const FE9_MESSAGE = "FE-9: URL и ключи живут только в src/shared/config (из env).";
+
+// Наборы запретов для no-restricted-syntax. Правило одно, поэтому в каждом
+// override список собирается заново из нужных наборов.
+const FE4 = [
+  { selector: "NewExpression[callee.name='Date']", message: FE4_MESSAGE },
+  { selector: "CallExpression[callee.name='Date']", message: FE4_MESSAGE },
+  {
+    selector: "MemberExpression[object.name='Date'][property.name='now']",
+    message: FE4_MESSAGE,
+  },
+];
+const FE7 = [
+  // #RGB, #RGBA, #RRGGBB, #RRGGBBAA и функции цвета в любом месте
+  {
+    selector: "Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]",
+    message: FE7_MESSAGE,
+  },
+  { selector: "Literal[value=/^(?:rgba?|hsla?)\\(/i]", message: FE7_MESSAGE },
+  // Именованные цвета в стилях и пропсах: color: "red", tintColor="white"
+  {
+    selector:
+      "Property[key.name=/[cC]olor$/][value.type='Literal'][value.value!='transparent']",
+    message: FE7_MESSAGE,
+  },
+  {
+    selector: "JSXAttribute[name.name=/[cC]olor$/][value.type='Literal']",
+    message: FE7_MESSAGE,
+  },
+];
+const FE9 = [
+  { selector: "Literal[value=/^(https?|wss?):\\/\\//]", message: FE9_MESSAGE },
+  { selector: "TemplateElement[value.raw=/^(https?|wss?):\\/\\//]", message: FE9_MESSAGE },
+];
 
 module.exports = defineConfig([
   expoConfig,
@@ -68,18 +103,8 @@ module.exports = defineConfig([
       "max-lines": ["error", { max: 300 }],
       // FE-3 (strict и noUncheckedIndexedAccess — в tsconfig)
       "@typescript-eslint/no-explicit-any": "error",
-      // FE-4, FE-9
-      "no-restricted-syntax": [
-        "error",
-        { selector: "NewExpression[callee.name='Date']", message: FE4_MESSAGE },
-        { selector: "CallExpression[callee.name='Date']", message: FE4_MESSAGE },
-        {
-          selector: "MemberExpression[object.name='Date'][property.name='now']",
-          message: FE4_MESSAGE,
-        },
-        { selector: "Literal[value=/^(https?|wss?):\\/\\//]", message: FE9_MESSAGE },
-        { selector: "TemplateElement[value.raw=/^(https?|wss?):\\/\\//]", message: FE9_MESSAGE },
-      ],
+      // FE-4, FE-7, FE-9
+      "no-restricted-syntax": ["error", ...FE4, ...FE7, ...FE9],
       // FE-6
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
     },
@@ -92,23 +117,17 @@ module.exports = defineConfig([
   {
     // FE-4: единственное место, где можно трогать часы
     files: ["src/core/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        { selector: "Literal[value=/^(https?|wss?):\\/\\//]", message: FE9_MESSAGE },
-      ],
-    },
+    rules: { "no-restricted-syntax": ["error", ...FE7, ...FE9] },
   },
   {
     // FE-9: единственное место для адресов
     files: ["src/shared/config/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        { selector: "NewExpression[callee.name='Date']", message: FE4_MESSAGE },
-        { selector: "MemberExpression[object.name='Date'][property.name='now']", message: FE4_MESSAGE },
-      ],
-    },
+    rules: { "no-restricted-syntax": ["error", ...FE4, ...FE7] },
+  },
+  {
+    // FE-7: единственное место для цветов
+    files: ["src/shared/theme/**/*.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", ...FE4, ...FE9] },
   },
   {
     // Тесты могут собирать даты для фикстур и использовать литералы
