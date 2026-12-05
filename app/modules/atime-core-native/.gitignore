@@ -1,0 +1,7 @@
+node_modules/
+# Собранные ubrn статические библиотеки Rust (по одной на ABI)
+android/src/main/jniLibs/
+android/build/
+android/.cxx/
+build/
+*.a

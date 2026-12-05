@@ -8,7 +8,7 @@
 
 ```text
 app/        Expo-клиент (React Native, TypeScript, WatermelonDB)
-core/       atime-core — движок правил на Rust (ADR-004)
+core/       atime-core — движок правил на Rust (ADR-004), core/ffi — привязки UniFFI
 contracts/  openapi.yaml — единственный источник API-контракта
 docs/       проектная документация v2
 ```
@@ -47,6 +47,52 @@ npm test                # Jest
 cargo test              # из корня репозитория
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
+```
+
+## Движок в приложении (спайк R4)
+
+`atime-core` попадает в приложение как Turbo Module `app/modules/atime-core-native`:
+крейт `core/ffi` экспортирует функции через UniFFI, а `uniffi-bindgen-react-native`
+(ubrn) собирает статическую библиотеку для каждого ABI и генерирует обвязку на TS и C++.
+Сгенерированная обвязка лежит в репозитории, собранные `.a` — нет.
+
+Один раз на машине разработчика:
+
+```bash
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/<версия>"
+# cargo-ndk ставится в ~/.cargo/bin. Если rustup из Homebrew, ~/.cargo/env нет,
+# поэтому каталог добавляем в PATH сами.
+export PATH="$HOME/.cargo/bin:$PATH"
+# Gradle 9 нужен JDK 17+. На Mac проще всего взять JDK из Android Studio.
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+```
+
+Перед нативной сборкой приложения и после каждого изменения в `core/`:
+
+```bash
+cd app
+npm run engine:android            # cargo ndk + обновление обвязки
+npx expo run:android --variant release
+adb shell am start -a android.intent.action.VIEW -d "atime://dev/engine"
+```
+
+Экран `atime://dev/engine` показывает версию движка, сегодняшний локальный день
+и проверку правила R-TIME-2.
+
+ABI задаются в двух местах, и списки должны совпадать: `buildArchs` в `app/app.json`
+и `android.targets` в `ubrn.config.yaml`. Сейчас это arm64-v8a, armeabi-v7a и x86_64.
+
+ubrn форматирует сгенерированный C++ через `clang-format`. Если его нет в PATH,
+`npm run engine:android` переписывает `cpp/generated` с другими переносами и порядком
+`#include`, и diff получается большим, хотя код тот же. Перед коммитом прогоните
+обвязку через `clang-format` из NDK, тогда при неизменном `core/` файлы совпадут
+с закоммиченными байт в байт (команда из каталога `app`):
+
+```bash
+"$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/clang-format -i \
+  modules/atime-core-native/cpp/generated/*.cpp modules/atime-core-native/cpp/generated/*.hpp
 ```
 
 ## Контракт API
