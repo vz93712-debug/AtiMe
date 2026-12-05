@@ -39,7 +39,8 @@ export function QuickAddTask({ onAdd }: Props) {
         returnKeyType="done"
         testID="quick-add-input"
       />
-      <Button label={t.submit} onPress={() => void submit()} disabled={empty} loading={busy} variant="secondary" />
+      {/* Кнопка появляется с текстом: неактивная кнопка в тёмной теме читалась плохо */}
+      {empty ? null : <Button label={t.submit} onPress={() => void submit()} loading={busy} variant="secondary" />}
     </View>
   );
 }

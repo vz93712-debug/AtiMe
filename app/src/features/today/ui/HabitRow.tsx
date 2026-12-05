@@ -50,20 +50,29 @@ export function HabitRow({ item, editable, onCheck }: Props) {
       onPress={() => onCheck(item, "tap")}
       onLongPress={() => onCheck(item, "long_press")}
       testID={`habit-${item.id}`}
-      style={({ pressed }) => [styles.pill, checked && styles.checked, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
     >
       <View style={styles.content}>
-        <View style={styles.meta}>
-          <AppText variant="caption" tone="secondary">
-            {t.repeatIcon}
-          </AppText>
-          {item.anchor ? (
+        {item.anchor ? (
+          <View style={styles.meta}>
+            <AppText variant="caption" tone="secondary">
+              {t.repeatIcon}
+            </AppText>
             <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
               {format(t.anchor, { anchor: item.anchor })}
             </AppText>
-          ) : null}
+          </View>
+        ) : null}
+        <View style={styles.meta}>
+          {item.anchor ? null : (
+            <AppText variant="caption" tone="secondary">
+              {t.repeatIcon}
+            </AppText>
+          )}
+          <AppText style={[styles.title, styles.flex]} tone={checked ? "secondary" : "primary"}>
+            {item.action}
+          </AppText>
         </View>
-        <AppText style={styles.title}>{item.action}</AppText>
         {streak ? (
           <View style={styles.meta}>
             <AppText variant="caption">{t.streakIcon}</AppText>
@@ -106,7 +115,6 @@ const useStyles = makeStyles((th) => ({
     borderColor: th.colors.border,
     backgroundColor: th.colors.background,
   },
-  checked: { opacity: 0.6 },
   pressed: { opacity: 0.8 },
   content: { flex: 1, gap: 4 },
   meta: { flexDirection: "row", alignItems: "center", gap: th.spacing.sm },

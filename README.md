@@ -64,8 +64,8 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo install cargo-ndk
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/<версия>"
 # cargo-ndk ставится в ~/.cargo/bin. Если rustup из Homebrew, ~/.cargo/env нет,
-# поэтому каталог добавляем в PATH сами.
-export PATH="$HOME/.cargo/bin:$PATH"
+# а сам cargo лежит в каталоге rustup, поэтому в PATH добавляем оба.
+export PATH="$HOME/.cargo/bin:$(brew --prefix rustup 2>/dev/null)/bin:$PATH"
 # Gradle 9 нужен JDK 17+. На Mac проще всего взять JDK из Android Studio.
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```

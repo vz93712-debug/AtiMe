@@ -24,9 +24,11 @@ export function TaskRow({ item, onToggle }: Props) {
       accessibilityState={{ checked: item.done }}
       onPress={() => onToggle(item)}
       testID={`task-${item.id}`}
-      style={({ pressed }) => [styles.card, item.done && styles.done, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <AppText style={[styles.title, item.done && styles.strike]}>{item.title}</AppText>
+      <AppText style={[styles.title, item.done && styles.strike]} tone={item.done ? "secondary" : "primary"}>
+        {item.title}
+      </AppText>
       <CheckMark shape="square" state={item.done ? "full" : "none"} />
     </Pressable>
   );
@@ -44,7 +46,6 @@ const useStyles = makeStyles((th) => ({
     borderColor: th.colors.border,
     backgroundColor: th.colors.surfaceRaised,
   },
-  done: { opacity: 0.6 },
   pressed: { opacity: 0.8 },
   title: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: "500" },
   strike: { textDecorationLine: "line-through" },

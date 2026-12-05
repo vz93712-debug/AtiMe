@@ -136,9 +136,10 @@ test("задача отмечается тапом, прогресс счита�
 test("быстрая задача: Enter создаёт и очищает поле, пустую не создаёт", async () => {
   const { acts } = await show(view({}));
   const input = screen.getByLabelText("Новая задача");
-  expect(screen.getByRole("button", { name: "Добавить" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Добавить" })).toBeNull();
 
   await fireEvent.changeText(input, "  Купить молоко ");
+  expect(screen.getByRole("button", { name: "Добавить" })).toBeEnabled();
   await act(async () => {
     await fireEvent(input, "submitEditing");
   });

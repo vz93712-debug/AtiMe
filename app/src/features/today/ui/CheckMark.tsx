@@ -21,7 +21,9 @@ export function CheckMark({ shape, state, disabled = false }: Props) {
         shape === "circle" ? styles.circle : styles.square,
         state === "full" && styles.full,
         state === "mini" && styles.mini,
-        disabled && styles.disabled,
+        // На днях для просмотра бледнеет только пустой контур: поставленные
+        // отметки остаются читаемыми как история.
+        disabled && state === "none" && styles.disabled,
       ]}
     >
       {state === "none" ? null : (
@@ -44,7 +46,7 @@ const useStyles = makeStyles((t) => ({
   square: { borderRadius: 6 },
   full: { backgroundColor: t.colors.accent, borderColor: t.colors.accent },
   mini: { backgroundColor: t.colors.accentSoft, borderColor: t.colors.accent },
-  disabled: { opacity: 0.3 },
+  disabled: { opacity: 0.4 },
   glyphFull: { ...t.typography.label, color: t.colors.onAccent },
   glyphMini: { ...t.typography.label, color: t.colors.onAccentSoft },
 }));
