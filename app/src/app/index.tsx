@@ -1,14 +1,30 @@
-import { Redirect } from "expo-router";
-import { useAuthStore } from "../store/authStore"; // Проверь правильность пути до стора
+// Заглушка до срезов R8: старые экраны v1 удалены в R5.
+import { Link } from "expo-router";
+import { StyleSheet, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function AppEntry() {
-  const { user, isGuest } = useAuthStore();
+import { ru } from "../shared/i18n/ru";
 
-  // Если юзер авторизован или зашел как гость -> кидаем в главное приложение
-  if (user || isGuest) {
-    return <Redirect href="/(tabs)" />;
-  }
+const t = ru.placeholder;
 
-  // Если данных нет -> кидаем на экран приветствия
-  return <Redirect href="/(auth)/login" />;
+export default function Home() {
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>{t.title}</Text>
+      <Text style={styles.body}>{t.body}</Text>
+      <Link href="/dev/engine" style={styles.link}>
+        {t.engineLink}
+      </Link>
+      <Link href="/dev/db" style={styles.link}>
+        {t.dbLink}
+      </Link>
+    </SafeAreaView>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 24, gap: 16, justifyContent: "center" },
+  title: { fontSize: 28, fontWeight: "700" },
+  body: { fontSize: 16 },
+  link: { fontSize: 16, textDecorationLine: "underline" },
+});

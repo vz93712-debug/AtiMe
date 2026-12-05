@@ -4,18 +4,6 @@ const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
 const boundaries = require("eslint-plugin-boundaries");
 const globals = require("globals");
-// Квадратные скобки в именах маршрутов ([id].tsx) экранируются для glob.
-const legacyFiles = require("./eslint.legacy.js").map((f) => f.replace(/[[\]]/g, "\\$&"));
-
-const LEGACY_DIRS = [
-  "src/components",
-  "src/database",
-  "src/hooks",
-  "src/store",
-  "src/services",
-  "src/theme",
-];
-
 // FE-1: слои сверху вниз. Элемент — папка слоя, импорты внутри одной фичи
 // или сущности считаются внутренними и не проверяются.
 const elements = [
@@ -24,7 +12,6 @@ const elements = [
   { type: "entity", pattern: "src/entities/*", capture: ["name"] },
   { type: "core", pattern: "src/core" },
   { type: "shared", pattern: "src/shared/*", capture: ["segment"] },
-  ...LEGACY_DIRS.map((dir) => ({ type: "legacy", pattern: dir })),
 ];
 
 const allow = (from, to) => ({
@@ -74,7 +61,6 @@ module.exports = defineConfig([
             allow("entity", ["entity", "core", "shared"]),
             allow("core", ["shared"]),
             allow("shared", ["shared"]),
-            allow("legacy", ["app", "feature", "entity", "core", "shared", "legacy"]),
           ],
         },
       ],
@@ -135,22 +121,7 @@ module.exports = defineConfig([
   },
   {
     // Инструменты и тесты правил выполняются в Node под Jest
-    files: ["tools/**/*.js", "plugins/**/*.js", "*.config.js", "eslint.legacy.js"],
+    files: ["tools/**/*.js", "plugins/**/*.js", "*.config.js"],
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
-  },
-  {
-    // Код v1 до удаления в R5: строгие правила выключены, новые правила
-    // React Compiler оставлены предупреждениями, чтобы долг был виден.
-    files: legacyFiles,
-    rules: {
-      "boundaries/dependencies": "off",
-      "max-lines": "off",
-      "@typescript-eslint/no-explicit-any": "off",
-      "no-restricted-syntax": "off",
-      "react/jsx-no-literals": "off",
-      "react-hooks/refs": "warn",
-      "react-hooks/static-components": "warn",
-      "react-hooks/set-state-in-effect": "warn",
-    },
   },
 ]);
