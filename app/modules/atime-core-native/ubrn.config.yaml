@@ -8,9 +8,13 @@ bindings:
   cpp: cpp/generated
   ts: src/generated
 android:
-  # Телефоны (arm64) и эмулятор на Mac с Apple Silicon (arm64), x86_64 — для CI-эмулятора
+  # Совпадает с buildArchs в app/app.json: без библиотеки под ABI телефона
+  # экран движка упадёт. arm64-v8a: современные телефоны и эмулятор на Mac
+  # с Apple Silicon; armeabi-v7a: 32-битные недорогие телефоны;
+  # x86_64: эмулятор на CI. 32-битный x86 приложение не собирает.
   targets:
     - arm64-v8a
+    - armeabi-v7a
     - x86_64
   apiLevel: 24
   useSharedLibrary: false

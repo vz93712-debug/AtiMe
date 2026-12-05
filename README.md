@@ -59,7 +59,7 @@ cargo fmt --check
 Один раз на машине разработчика:
 
 ```bash
-rustup target add aarch64-linux-android x86_64-linux-android
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 cargo install cargo-ndk
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/<версия>"
 ```
@@ -75,6 +75,13 @@ adb shell am start -a android.intent.action.VIEW -d "atime://dev/engine"
 
 Экран `atime://dev/engine` показывает версию движка, сегодняшний локальный день
 и проверку правила R-TIME-2.
+
+ABI задаются в двух местах, и списки должны совпадать: `buildArchs` в `app/app.json`
+и `android.targets` в `ubrn.config.yaml`. Сейчас это arm64-v8a, armeabi-v7a и x86_64.
+
+ubrn форматирует сгенерированный C++ через `clang-format`. Если его нет
+(`brew install clang-format`), `npm run engine:android` меняет `cpp/generated`
+только в форматировании: `git diff -w` пустой. Такие изменения не коммитим.
 
 ## Контракт API
 
