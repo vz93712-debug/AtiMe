@@ -290,7 +290,7 @@ const FriendsListContent = ({ acceptedFriends, pendingRequests, allRelations, cu
           ListEmptyComponent={
             !isLoading ? (
               <Text style={{ color: theme.colors.textSecondary, textAlign: "center", marginTop: 40, fontFamily: "monospace" }}>USER NOT FOUND</Text>
-            ) : null
+            ) : undefined
           }
         />
       ) : (

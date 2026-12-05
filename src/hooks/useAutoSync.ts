@@ -24,7 +24,7 @@ export function useAutoSync() {
     };
 
     const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (appState.current.match(/inactive|background/) && nextAppState === "active") {
+      if (appState.current?.match(/inactive|background/) && nextAppState === "active") {
         performSync();
       }
       appState.current = nextAppState;

@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   metaTextDate: { fontSize: 10, fontWeight: "bold", letterSpacing: 1, fontFamily: "monospace" },
   metaDot: { fontSize: 10 },
   modalOverlay: { flex: 1, justifyContent: "flex-end" },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 0, 0, 0.7)" },
+  modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.7)" },
   modalSheetFull: { flex: 0.95, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 0 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 },
   sheetTitle: { fontSize: 18, fontWeight: "bold", lineHeight: 26 },

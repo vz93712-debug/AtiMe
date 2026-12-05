@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import Storage from "expo-sqlite/kv-store";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { database } from "../database";
 
@@ -186,7 +186,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "atime-auth-storage",
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => Storage),
     }
   )
 );

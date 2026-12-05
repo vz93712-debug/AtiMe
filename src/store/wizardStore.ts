@@ -17,6 +17,8 @@ interface WizardState {
   // ДОБАВИЛИ ДЛЯ ЭТАПОВ
   stageId: string | null;
   stageTitle: string | null;
+  // Друзья, которым дублируется задача (заполняется в wizard/index)
+  assigneeId: string[];
 }
 
 interface WizardActions {
@@ -44,6 +46,7 @@ const initialState: WizardState = {
   goalTitle: null,
   stageId: null, // ИНИЦИАЛИЗАЦИЯ
   stageTitle: null,
+  assigneeId: [],
 };
 
 export const useWizardStore = create<WizardState & WizardActions>((set) => ({

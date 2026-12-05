@@ -77,7 +77,7 @@ export default function WizardFinalScreen() {
     assigneeId,
   } = useWizardStore();
 
-  const assigneeIds = (assigneeId as any as string[]) || [];
+  const assigneeIds = assigneeId ?? [];
 
   const handleClose = () => {
     resetWizard();

@@ -1,12 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Alert } from "react-native";
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-
-// Импортируем GoogleSignin
-import {
-  GoogleSignin,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
 
 import { useThemeStore } from "../../store/themeStore";
 import { useAuthStore } from "../../store/authStore";
@@ -19,69 +13,14 @@ export default function WelcomeScreen() {
   const theme = useThemeStore((s) => s.getActiveTheme());
   const router = useRouter();
 
-  // ДОСТАЕМ НОВЫЕ БОЕВЫЕ МЕТОДЫ ИЗ СТОРА
-  const { loginWithGoogle, continueAsGuest } = useAuthStore();
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  // Вход через Google убран в R1 (v2 без аккаунтов до этапа M2).
+  const { continueAsGuest } = useAuthStore();
 
-  // Конфигурируем GoogleSignin при загрузке экрана
-  useEffect(() => {
-    GoogleSignin.configure({
-      // TODO: Вставь сюда Web Client ID от бэкендеров
-      webClientId: "ТВОЙ_WEB_CLIENT_ID_ОТ_БЕКЕНДА.apps.googleusercontent.com",
-      offlineAccess: true,
-      forceCodeForRefreshToken: true,
-    });
-  }, []);
-
-  const handleGoogleLogin = async () => {
-    if (isGoogleLoading) return;
-
-    try {
-      setIsGoogleLoading(true);
-
-      // Проверяем, доступны ли сервисы Google Play на устройстве
-      await GoogleSignin.hasPlayServices();
-
-      // Вызываем нативное окно авторизации
-      const userInfo: any = await GoogleSignin.signIn();
-
-      // В новых версиях либы данные лежат в .data, в старых - на верхнем уровне
-      const idToken = userInfo?.idToken || userInfo?.data?.idToken;
-
-      if (!idToken) {
-        throw new Error("Не удалось получить JWT токен от Google");
-      }
-
-      console.log("Получен токен от Google. Отправляем на наш бекенд...");
-
-      // ВЫЗЫВАЕМ АСИНХРОННЫЙ МЕТОД ЛОГИНА ЧЕРЕЗ GOOGLE
-      await loginWithGoogle(idToken);
-
-      // Успешно! Юзер и наш собственный токен уже в сторе
-      setIsGoogleLoading(false);
-      router.replace("/(tabs)");
-
-    } catch (error: any) {
-      setIsGoogleLoading(false);
-
-      // Обработка типичных ошибок отмены или сбоев
-      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        console.log("Юзер закрыл окно авторизации");
-      } else if (error.code === statusCodes.IN_PROGRESS) {
-        console.log("Авторизация уже в процессе");
-      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        Alert.alert(
-          "Ошибка",
-          "Сервисы Google Play недоступны на этом устройстве"
-        );
-      } else {
-        Alert.alert(
-          "Ошибка авторизации",
-          error.message || "Не удалось связаться с сервером"
-        );
-        console.error(error);
-      }
-    }
+  // index.tsx решает, куда вести, только при старте приложения, поэтому после
+  // входа гостем переходим сами, как это делают email-login и register.
+  const handleGuest = () => {
+    continueAsGuest();
+    router.replace("/(tabs)");
   };
 
   return (
@@ -111,19 +50,6 @@ export default function WelcomeScreen() {
             onPress={() => router.push("/(auth)/email-login")}
           />
 
-          <View style={{ opacity: isGoogleLoading ? 0.6 : 1 }}>
-            <OutlineButton
-              title={isGoogleLoading ? "Connecting..." : "Continue with Google"}
-              icon={
-                <Text
-                  style={{ fontWeight: "bold", fontSize: 16, color: "#4285F4" }}
-                >
-                  G
-                </Text>
-              }
-              onPress={handleGoogleLogin}
-            />
-          </View>
         </View>
 
         <View style={styles.dividerContainer}>
@@ -146,7 +72,7 @@ export default function WelcomeScreen() {
           />
         </View>
 
-        <PrimaryButton title="Try as Guest (Local)" onPress={continueAsGuest} />
+        <PrimaryButton title="Try as Guest (Local)" onPress={handleGuest} />
       </View>
     </View>
   );
