@@ -95,6 +95,39 @@ test("FE-6: строки в JSX только из словаря", async () => {
   expect(await lint("src/features/alpha/ui.tsx", code)).toContain("react/jsx-no-literals");
 });
 
+describe("FE-7: цвета только из темы", () => {
+  test.each([
+    'export const s = { color: "#FFF" };',
+    'export const s = { backgroundColor: "#141218" };',
+    'export const c = "#14121880";',
+    'export const s = { borderColor: "rgba(0, 0, 0, 0.5)" };',
+    'export const shadow = "RGB(0, 0, 0)";',
+    'export const s = { color: "white" };',
+    'export const I = () => <Icon tintColor="red" />;',
+  ])("в фиче нельзя: %s", async (code) => {
+    expect(await lint("src/features/alpha/ui.tsx", code)).toContain("no-restricted-syntax");
+  });
+
+  test.each([
+    'export const s = { backgroundColor: "transparent" };',
+    "export const s = (t) => ({ color: t.colors.text });",
+    'export const id = "#main";',
+  ])("в фиче можно: %s", async (code) => {
+    expect(await lint("src/features/alpha/ui.tsx", code)).toEqual([]);
+  });
+
+  test("в shared/theme можно", async () => {
+    const code = 'export const darkColors = { background: "#141218", text: "#F4EFF4" };';
+    expect(await lint("src/shared/theme/palette.ts", code)).toEqual([]);
+  });
+
+  test("в shared/theme часы и адреса по-прежнему запрещены", async () => {
+    expect(await lint("src/shared/theme/x.ts", "export const x = Date.now();")).toContain(
+      "no-restricted-syntax",
+    );
+  });
+});
+
 describe("FE-9: адреса только в shared/config", () => {
   const code = 'export const API = "https://api.example.com";';
 
