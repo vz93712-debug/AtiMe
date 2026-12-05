@@ -14,12 +14,16 @@ export type CheckKind = (typeof CHECK_KINDS)[number];
 export const TASK_STATUSES = ["open", "done", "cancelled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+/** Состояние привычки (R-STR-3), вычисляет движок. */
+export const HABIT_STATES = ["new", "active", "recovery", "broken", "paused"] as const;
+export type HabitState = (typeof HABIT_STATES)[number];
+
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
 /**
  * Расписание привычки (DOC-04 §2). Форма проверяется типами, правила
- * (дни 1–7 без повторов, count 1–6) проверит validate_schedule движка (R7).
+ * (дни 1–7 без повторов, count 1–6) — HabitEngine.validateSchedule.
  */
 export type Schedule =
   | { kind: "daily" }

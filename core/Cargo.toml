@@ -16,6 +16,8 @@ crate-type = ["rlib"]
 # База часовых поясов вшита в библиотеку: клиент и сервер считают даты
 # по одной версии tzdb, а не по той, что лежит в ОС (R-TIME-2, ADR-004).
 jiff = { version = "1", default-features = false, features = ["std", "tzdb-bundle-always"] }
+# Разбор JSON расписаний из habit_schedules (DOC-04 §2).
+serde_json = { version = "1", default-features = false, features = ["std"] }
 
 [lints]
 workspace = true

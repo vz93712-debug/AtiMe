@@ -1,0 +1,1396 @@
+{
+  "function": "habit_status",
+  "rules": [
+    "R-SCH-1",
+    "R-SCH-2",
+    "R-SCH-3",
+    "R-STR-1",
+    "R-STR-2",
+    "R-STR-3",
+    "R-STR-4",
+    "R-CHK-1",
+    "FR-HAB-04"
+  ],
+  "cases": [
+    {
+      "name": "R-STR-3 new: первый день, отметки нет",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect": {
+        "state": "new",
+        "streak": 0,
+        "best_streak": 0,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-1: текущий выполненный период входит в стрик, но не завершён",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "new",
+        "streak": 1,
+        "best_streak": 1,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-1: текущий неотмеченный день не пропуск",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 4,
+        "best_streak": 4,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-2: сегодня отмечено — стрик растёт",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 5,
+        "best_streak": 5,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-3 recovery: один пропуск, стрик сохранён",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 3,
+        "best_streak": 3,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-2: отметка после пропуска продолжает серию",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 4,
+        "best_streak": 4,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-3 broken: два пропуска подряд",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "broken",
+        "streak": 0,
+        "best_streak": 2,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-2: после двух пропусков серия начинается заново",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "broken",
+        "streak": 1,
+        "best_streak": 2,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-2: одиночные пропуски через день серию не рвут",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-25",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-25",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-29",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 5,
+        "best_streak": 5,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-4: лучший стрик из прошлой серии",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-20",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-20",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-20",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-21",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-22",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-24",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-26",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 3,
+        "best_streak": 7,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-3 recovery: единственный завершённый период пропущен",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-04",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-04",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 0,
+        "best_streak": 0,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-1: двухминутная версия засчитывает день",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-03",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-03",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-03",
+            "kind": "mini"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 2,
+        "best_streak": 2,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-CHK-1: две отметки за день — остаётся full",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-05",
+            "kind": "mini"
+          },
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "new",
+        "streak": 1,
+        "best_streak": 1,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-1 weekdays: дни вне расписания не периоды",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "weekdays",
+              "days": [
+                1,
+                3,
+                5
+              ]
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 6,
+        "best_streak": 6,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-3 weekdays: пропущена пятница",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "weekdays",
+              "days": [
+                1,
+                3,
+                5
+              ]
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 5,
+        "best_streak": 5,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-SCH-2: недельная привычка видна, пока не набрано count",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 3
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 1,
+        "best_streak": 1,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": {
+          "done": 2,
+          "target": 3
+        }
+      }
+    },
+    {
+      "name": "R-SCH-2: count набран до сегодня — на неделе скрыта",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 3
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 2,
+        "best_streak": 2,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": {
+          "done": 3,
+          "target": 3
+        }
+      }
+    },
+    {
+      "name": "R-SCH-2: сегодняшняя отметка не прячет привычку",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 3
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-05",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 2,
+        "best_streak": 2,
+        "due_today": true,
+        "today_check": "full",
+        "week_progress": {
+          "done": 3,
+          "target": 3
+        }
+      }
+    },
+    {
+      "name": "R-STR-1 weekly_count: полная неделя без count — пропуск",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-16",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-16",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 3
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-16",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-17",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-18",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "recovery",
+        "streak": 1,
+        "best_streak": 1,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": {
+          "done": 0,
+          "target": 3
+        }
+      }
+    },
+    {
+      "name": "R-STR-1 weekly_count: неполная первая неделя не пропуск",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-26",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-26",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 3
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-26",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "new",
+        "streak": 0,
+        "best_streak": 0,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": {
+          "done": 0,
+          "target": 3
+        }
+      }
+    },
+    {
+      "name": "FR-HAB-04: пауза не считается пропуском",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-28",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-28",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [
+          {
+            "from_date": "2026-11-30",
+            "to_date": "2026-12-03"
+          }
+        ],
+        "checks": [
+          {
+            "date": "2026-11-28",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-29",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 3,
+        "best_streak": 3,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-STR-3 paused: сегодня внутри паузы",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [
+          {
+            "from_date": "2026-12-04",
+            "to_date": null
+          }
+        ],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "paused",
+        "streak": 3,
+        "best_streak": 3,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "FR-HAB-04 weekly_count: неделя с паузой не пропуск",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-16",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-16",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 2
+            }
+          }
+        ],
+        "pauses": [
+          {
+            "from_date": "2026-11-26",
+            "to_date": "2026-11-29"
+          }
+        ],
+        "checks": [
+          {
+            "date": "2026-11-16",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-17",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 1,
+        "best_streak": 1,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": {
+          "done": 0,
+          "target": 2
+        }
+      }
+    },
+    {
+      "name": "R-SCH-1: архивная привычка не назначается, история считается",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": true,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 4,
+        "best_streak": 4,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-SCH-1: до start_date привычка не назначена",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-10",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-10",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect": {
+        "state": "new",
+        "streak": 0,
+        "best_streak": 0,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-SCH-3: прошлые дни оцениваются по прежнему расписанию",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "daily"
+            }
+          },
+          {
+            "from_date": "2026-11-30",
+            "schedule": {
+              "kind": "weekdays",
+              "days": [
+                1
+              ]
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-24",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-26",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-28",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-29",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 8,
+        "best_streak": 8,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "R-SCH-3: новое недельное расписание действует с сегодня",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          },
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "weekly_count",
+              "count": 2
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-01",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-02",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-03",
+            "kind": "full"
+          },
+          {
+            "date": "2026-12-04",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 4,
+        "best_streak": 4,
+        "due_today": true,
+        "today_check": null,
+        "week_progress": {
+          "done": 0,
+          "target": 2
+        }
+      }
+    },
+    {
+      "name": "R-SCH-3: записи истории в любом порядке",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-11-23",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-11-30",
+            "schedule": {
+              "kind": "weekdays",
+              "days": [
+                1
+              ]
+            }
+          },
+          {
+            "from_date": "2026-11-23",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-11-23",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-24",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-25",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-26",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-27",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-28",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-29",
+            "kind": "full"
+          },
+          {
+            "date": "2026-11-30",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect": {
+        "state": "active",
+        "streak": 8,
+        "best_streak": 8,
+        "due_today": false,
+        "today_check": null,
+        "week_progress": null
+      }
+    },
+    {
+      "name": "ошибка: два расписания с одной даты (R-SCH-3 правит запись)",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          },
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "weekdays",
+              "days": [
+                1
+              ]
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect_error": "invalid_habit"
+    },
+    {
+      "name": "ошибка: нет расписания",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [],
+        "pauses": [],
+        "checks": []
+      },
+      "expect_error": "invalid_habit"
+    },
+    {
+      "name": "ошибка: расписание вне формата",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "cron"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect_error": "invalid_schedule"
+    },
+    {
+      "name": "ошибка: пауза кончается раньше начала",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-01",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-01",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [
+          {
+            "from_date": "2026-12-03",
+            "to_date": "2026-12-02"
+          }
+        ],
+        "checks": []
+      },
+      "expect_error": "invalid_habit"
+    },
+    {
+      "name": "ошибка: дата отметки не YYYY-MM-DD",
+      "today": "2026-12-05",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": [
+          {
+            "date": "2026-12-5",
+            "kind": "full"
+          }
+        ]
+      },
+      "expect_error": "invalid_date"
+    },
+    {
+      "name": "ошибка: today не дата",
+      "today": "сегодня",
+      "habit": {
+        "start_date": "2026-12-05",
+        "archived": false,
+        "schedules": [
+          {
+            "from_date": "2026-12-05",
+            "schedule": {
+              "kind": "daily"
+            }
+          }
+        ],
+        "pauses": [],
+        "checks": []
+      },
+      "expect_error": "invalid_date"
+    }
+  ]
+}

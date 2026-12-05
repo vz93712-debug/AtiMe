@@ -95,12 +95,42 @@ typedef struct UniffiForeignFutureResultVoid {
 } UniffiForeignFutureResultVoid;
 typedef void (*UniffiForeignFutureCompleteVoid)(
     uint64_t callback_data, UniffiForeignFutureResultVoid result);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_add_days(RustBuffer date, int32_t days,
+                                       RustCallStatus *uniffi_out_err);
+int8_t uniffi_atime_core_ffi_fn_func_can_check(RustBuffer date,
+                                               RustBuffer today,
+                                               RustCallStatus *uniffi_out_err);
 uint32_t uniffi_atime_core_ffi_fn_func_engine_api_version(
     RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_habit_status(RustBuffer habit, RustBuffer today,
+                                           RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_atime_core_ffi_fn_func_inbox(RustBuffer tasks,
+                                               RustBuffer today,
+                                               RustCallStatus *uniffi_out_err);
 RustBuffer
 uniffi_atime_core_ffi_fn_func_local_date(int64_t moment_ms, RustBuffer timezone,
                                          RustBuffer day_start,
                                          RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_resolve_checks(RustBuffer checks,
+                                             RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_review_week(RustBuffer today,
+                                          RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_today_plan(RustBuffer habits, RustBuffer tasks,
+                                         RustBuffer today,
+                                         RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_validate_schedule(RustBuffer schedule,
+                                                RustCallStatus *uniffi_out_err);
+RustBuffer
+uniffi_atime_core_ffi_fn_func_week_start(RustBuffer date,
+                                         RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_atime_core_ffi_fn_func_week_votes(
+    RustBuffer habits, RustBuffer week_start, RustCallStatus *uniffi_out_err);
 RustBuffer ffi_atime_core_ffi_rustbuffer_alloc(uint64_t size,
                                                RustCallStatus *uniffi_out_err);
 RustBuffer
@@ -219,8 +249,18 @@ void ffi_atime_core_ffi_rust_future_free_void(
     /*handle*/ uint64_t handle);
 void ffi_atime_core_ffi_rust_future_complete_void(
     /*handle*/ uint64_t handle, RustCallStatus *uniffi_out_err);
+uint16_t uniffi_atime_core_ffi_checksum_func_add_days();
+uint16_t uniffi_atime_core_ffi_checksum_func_can_check();
 uint16_t uniffi_atime_core_ffi_checksum_func_engine_api_version();
+uint16_t uniffi_atime_core_ffi_checksum_func_habit_status();
+uint16_t uniffi_atime_core_ffi_checksum_func_inbox();
 uint16_t uniffi_atime_core_ffi_checksum_func_local_date();
+uint16_t uniffi_atime_core_ffi_checksum_func_resolve_checks();
+uint16_t uniffi_atime_core_ffi_checksum_func_review_week();
+uint16_t uniffi_atime_core_ffi_checksum_func_today_plan();
+uint16_t uniffi_atime_core_ffi_checksum_func_validate_schedule();
+uint16_t uniffi_atime_core_ffi_checksum_func_week_start();
+uint16_t uniffi_atime_core_ffi_checksum_func_week_votes();
 uint32_t ffi_atime_core_ffi_uniffi_contract_version();
 }
 
@@ -1625,6 +1665,28 @@ NativeAtimeCoreFfi::NativeAtimeCoreFfi(
                 ->cpp_uniffi_internal_fn_func_ffi__read_string_from_buffer(
                     rt, thisVal, args, count);
           });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_add_days"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_add_days"),
+          2,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_add_days(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_can_check"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_can_check"),
+          2,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_can_check(
+                rt, thisVal, args, count);
+          });
   props["ubrn_uniffi_atime_core_ffi_fn_func_engine_api_version"] =
       jsi::Function::createFromHostFunction(
           rt,
@@ -1636,6 +1698,28 @@ NativeAtimeCoreFfi::NativeAtimeCoreFfi(
             return this->cpp_uniffi_atime_core_ffi_fn_func_engine_api_version(
                 rt, thisVal, args, count);
           });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_habit_status"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_habit_status"),
+          2,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_habit_status(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_inbox"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(rt,
+                                    "ubrn_uniffi_atime_core_ffi_fn_func_inbox"),
+          2,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_inbox(rt, thisVal,
+                                                                 args, count);
+          });
   props["ubrn_uniffi_atime_core_ffi_fn_func_local_date"] =
       jsi::Function::createFromHostFunction(
           rt,
@@ -1645,6 +1729,94 @@ NativeAtimeCoreFfi::NativeAtimeCoreFfi(
           [this](jsi::Runtime &rt, const jsi::Value &thisVal,
                  const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_atime_core_ffi_fn_func_local_date(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_resolve_checks"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_resolve_checks"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_resolve_checks(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_review_week"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_review_week"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_review_week(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_today_plan"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_today_plan"),
+          3,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_today_plan(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_validate_schedule"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_validate_schedule"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_validate_schedule(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_week_start"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_week_start"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_week_start(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_fn_func_week_votes"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_fn_func_week_votes"),
+          2,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_fn_func_week_votes(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_add_days"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_add_days"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_add_days(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_can_check"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_can_check"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_can_check(
                 rt, thisVal, args, count);
           });
   props["ubrn_uniffi_atime_core_ffi_checksum_func_engine_api_version"] =
@@ -1660,6 +1832,28 @@ NativeAtimeCoreFfi::NativeAtimeCoreFfi(
                 ->cpp_uniffi_atime_core_ffi_checksum_func_engine_api_version(
                     rt, thisVal, args, count);
           });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_habit_status"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_habit_status"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_habit_status(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_inbox"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_inbox"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_inbox(
+                rt, thisVal, args, count);
+          });
   props["ubrn_uniffi_atime_core_ffi_checksum_func_local_date"] =
       jsi::Function::createFromHostFunction(
           rt,
@@ -1669,6 +1863,73 @@ NativeAtimeCoreFfi::NativeAtimeCoreFfi(
           [this](jsi::Runtime &rt, const jsi::Value &thisVal,
                  const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_atime_core_ffi_checksum_func_local_date(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_resolve_checks"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_resolve_checks"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_resolve_checks(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_review_week"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_review_week"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_review_week(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_today_plan"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_today_plan"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_today_plan(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_validate_schedule"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_validate_schedule"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_atime_core_ffi_checksum_func_validate_schedule(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_week_start"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_week_start"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_week_start(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_atime_core_ffi_checksum_func_week_votes"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_atime_core_ffi_checksum_func_week_votes"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_atime_core_ffi_checksum_func_week_votes(
                 rt, thisVal, args, count);
           });
   props["ubrn_ffi_atime_core_ffi_uniffi_contract_version"] =
@@ -1856,6 +2117,37 @@ NativeAtimeCoreFfi::cpp_uniffi_internal_fn_func_ffi__read_string_from_buffer(
 }
 
 // Methods calling directly into the uniffi generated C API of the Rust crate.
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_add_days(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_add_days(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi_jsi::Bridging<int32_t>::fromJs(rt, callInvoker, args[1]), &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_can_check(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_can_check(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[1]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value
 NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_engine_api_version(
     jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
@@ -1867,6 +2159,40 @@ NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_engine_api_version(
       rt, callInvoker, status, args[count - 1]);
 
   return uniffi_jsi::Bridging<uint32_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_habit_status(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_habit_status(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[1]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_inbox(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_inbox(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[1]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
 }
 jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_local_date(
     jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
@@ -1886,6 +2212,118 @@ jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_local_date(
   return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
                                                             value);
 }
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_resolve_checks(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_resolve_checks(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_review_week(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_review_week(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_today_plan(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_today_plan(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[1]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[2]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_validate_schedule(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_validate_schedule(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_week_start(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_week_start(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_fn_func_week_votes(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::atime_core_ffi::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_atime_core_ffi_fn_func_week_votes(
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[0]),
+      uniffi::atime_core_ffi::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                           args[1]),
+      &status);
+  uniffi::atime_core_ffi::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::atime_core_ffi::Bridging<RustBuffer>::toJs(rt, callInvoker,
+                                                            value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_add_days(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_add_days();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_can_check(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_can_check();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value
 NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_engine_api_version(
     jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
@@ -1895,10 +2333,73 @@ NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_engine_api_version(
   return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_habit_status(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_habit_status();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_inbox(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_inbox();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
 NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_local_date(
     jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
     size_t count) {
   auto value = uniffi_atime_core_ffi_checksum_func_local_date();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_resolve_checks(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_resolve_checks();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_review_week(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_review_week();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_today_plan(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_today_plan();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_validate_schedule(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_validate_schedule();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_week_start(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_week_start();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value
+NativeAtimeCoreFfi::cpp_uniffi_atime_core_ffi_checksum_func_week_votes(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  auto value = uniffi_atime_core_ffi_checksum_func_week_votes();
 
   return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }

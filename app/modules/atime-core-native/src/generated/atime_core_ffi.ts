@@ -6,7 +6,7 @@
 import nativeModule from "./atime_core_ffi-ffi";
 import { type UniffiRustFutureContinuationCallback, type UniffiForeignFutureDroppedCallback, type UniffiForeignFutureDroppedCallbackStruct,
 } from "./atime_core_ffi-ffi";
-import { type Cursor as UniffiCursor, type UniffiByteArray, AbstractFfiConverterByteArray, FfiConverterInt64, FfiConverterUInt32, FfiConverterUInt8, RustBuffer, UniffiError, UniffiInternalError, UniffiRustCaller, uniffiCreateFfiConverterString, uniffiTypeNameSymbol, variantOrdinalSymbol,
+import { type Cursor as UniffiCursor, type UniffiByteArray, AbstractFfiConverterByteArray, FfiConverterArray, FfiConverterBool, FfiConverterInt32, FfiConverterInt64, FfiConverterOptional, FfiConverterUInt32, FfiConverterUInt8, RustBuffer, UniffiEnum, UniffiError, UniffiInternalError, UniffiRustCaller, uniffiCreateFfiConverterString, uniffiCreateRecord, uniffiTypeNameSymbol, variantOrdinalSymbol,
 } from "@ubjs/core";
 const uniffiCaller = new UniffiRustCaller(() => ({ code: 0 }));
 
@@ -20,6 +20,43 @@ const uniffiIsDebug =
 // Public interface members begin here.
 
 /**
+ * Дата со сдвигом на `days` дней.
+ */
+export function addDays(date: string, days: number): string /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_add_days(
+        FfiConverterString.lower(date, nativeModule().rustbuffer_alloc),
+        FfiConverterInt32.lower(days, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * Можно ли отметить привычку за дату (FR-HAB-06).
+ */
+export function canCheck(date: string, today: string): boolean /*throws*/ {
+    return FfiConverterBool.lift(uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_can_check(
+        FfiConverterString.lower(date, nativeModule().rustbuffer_alloc),
+        FfiConverterString.lower(today, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    ));
+    }
+
+/**
  * Версия контракта движка, см. `atime_core::ENGINE_API_VERSION`.
  */
 export function engineApiVersion(): number {
@@ -30,6 +67,48 @@ export function engineApiVersion(): number {
             },
             /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
     ));
+    }
+
+/**
+ * Состояние, стрик и назначение на сегодня (R-SCH, R-STR).
+ */
+export function habitStatus(habit: HabitInput, today: string): HabitStatus /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_habit_status(
+        FfiConverterTypeHabitInput.lower(habit, nativeModule().rustbuffer_alloc),
+        FfiConverterString.lower(today, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterTypeHabitStatus.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * id задач инбокса по порядку (R-INB-1).
+ */
+export function inbox(tasks: Array<PlanTask>, today: string): Array<string> /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_inbox(
+        FfiConverterSequenceTypePlanTask.lower(tasks, nativeModule().rustbuffer_alloc),
+        FfiConverterString.lower(today, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterSequenceString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
     }
 
 /**
@@ -49,6 +128,129 @@ export function localDate(momentMs: bigint, timezone: string, dayStart: string):
     );
     try {
         return FfiConverterString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * id отметок, проигравших конфликт (R-CHK-1).
+ */
+export function resolveChecks(checks: Array<CheckRecord>): Array<string> /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_resolve_checks(
+        FfiConverterSequenceTypeCheckRecord.lower(checks, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterSequenceString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * Неделя, обзор которой доступен сегодня (FR-REV-01).
+ */
+export function reviewWeek(today: string): string | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_review_week(
+        FfiConverterString.lower(today, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterOptionalString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * План экрана «Сегодня» (FR-TOD-01).
+ */
+export function todayPlan(habits: Array<PlanHabit>, tasks: Array<PlanTask>, today: string): TodayPlan /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_today_plan(
+        FfiConverterSequenceTypePlanHabit.lower(habits, nativeModule().rustbuffer_alloc),
+        FfiConverterSequenceTypePlanTask.lower(tasks, nativeModule().rustbuffer_alloc),
+        FfiConverterString.lower(today, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterTypeTodayPlan.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * Проверка расписания и его каноническая запись (FR-HAB-03).
+ */
+export function validateSchedule(schedule: string): string /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_validate_schedule(
+        FfiConverterString.lower(schedule, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * Понедельник недели даты (ISO 8601).
+ */
+export function weekStart(date: string): string /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_week_start(
+        FfiConverterString.lower(date, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterString.lift(__rb);
+    } finally {
+        nativeModule().rustbuffer_free(__rb);
+    }
+    }
+
+/**
+ * Голоса идентичностей за неделю (R-VOT-1).
+ */
+export function weekVotes(habits: Array<VoteHabit>, weekStart: string): Array<IdentityVotes> /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+            /*liftError:*/ FfiConverterTypeEngineFfiError.lift.bind(FfiConverterTypeEngineFfiError),
+            /*caller:*/ (callStatus) => {
+                return nativeModule().ubrn_uniffi_atime_core_ffi_fn_func_week_votes(
+        FfiConverterSequenceTypeVoteHabit.lower(habits, nativeModule().rustbuffer_alloc),
+        FfiConverterString.lower(weekStart, nativeModule().rustbuffer_alloc),
+                callStatus);
+            },
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    );
+    try {
+        return FfiConverterSequenceTypeIdentityVotes.lift(__rb);
     } finally {
         nativeModule().rustbuffer_free(__rb);
     }
@@ -105,6 +307,806 @@ const stringConverter = (() => {
     };
 })();
 const FfiConverterString = uniffiCreateFfiConverterString(stringConverter);
+
+export enum CheckKind {
+    Full,
+    Mini
+}
+
+const FfiConverterTypeCheckKind = (() => {
+    type TypeName = CheckKind;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            switch (c.readI32()) {
+                case 1: return CheckKind.Full;
+                case 2: return CheckKind.Mini;
+                default: throw new UniffiInternalError.UnexpectedEnumCase();
+            }
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            switch (value) {
+                case CheckKind.Full: return c.writeI32(1);
+                case CheckKind.Mini: return c.writeI32(2);
+            }
+        }
+        allocationSize(value: TypeName): number {
+            return 4;
+        }
+    }
+    return new FFIConverter();
+})();
+
+export type CheckEntry = {
+    date: string,
+    kind: CheckKind
+}
+
+/**
+ * Generated factory for {@link CheckEntry} record objects.
+ */
+export const CheckEntry = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<CheckEntry, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<CheckEntry>,
+    });
+})();
+
+const FfiConverterTypeCheckEntry = (() => {
+    type TypeName = CheckEntry;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                date: FfiConverterString.readFromCursor(c), 
+                kind: FfiConverterTypeCheckKind.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.date, c);
+            FfiConverterTypeCheckKind.writeIntoCursor(value.kind, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.date) +
+             FfiConverterTypeCheckKind.allocationSize(value.kind);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type CheckRecord = {
+    id: string,
+    habitId: string,
+    date: string,
+    kind: CheckKind,
+    createdAt: bigint
+}
+
+/**
+ * Generated factory for {@link CheckRecord} record objects.
+ */
+export const CheckRecord = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<CheckRecord, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<CheckRecord>,
+    });
+})();
+
+const FfiConverterTypeCheckRecord = (() => {
+    type TypeName = CheckRecord;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                id: FfiConverterString.readFromCursor(c), 
+                habitId: FfiConverterString.readFromCursor(c), 
+                date: FfiConverterString.readFromCursor(c), 
+                kind: FfiConverterTypeCheckKind.readFromCursor(c), 
+                createdAt: FfiConverterInt64.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.id, c);
+            FfiConverterString.writeIntoCursor(value.habitId, c);
+            FfiConverterString.writeIntoCursor(value.date, c);
+            FfiConverterTypeCheckKind.writeIntoCursor(value.kind, c);
+            FfiConverterInt64.writeIntoCursor(value.createdAt, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.id) +
+             FfiConverterString.allocationSize(value.habitId) +
+             FfiConverterString.allocationSize(value.date) +
+             FfiConverterTypeCheckKind.allocationSize(value.kind) +
+             FfiConverterInt64.allocationSize(value.createdAt);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type ScheduleEntry = {
+    fromDate: string,
+    schedule: string
+}
+
+/**
+ * Generated factory for {@link ScheduleEntry} record objects.
+ */
+export const ScheduleEntry = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<ScheduleEntry, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<ScheduleEntry>,
+    });
+})();
+
+const FfiConverterTypeScheduleEntry = (() => {
+    type TypeName = ScheduleEntry;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                fromDate: FfiConverterString.readFromCursor(c), 
+                schedule: FfiConverterString.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.fromDate, c);
+            FfiConverterString.writeIntoCursor(value.schedule, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.fromDate) +
+             FfiConverterString.allocationSize(value.schedule);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type PauseEntry = {
+    fromDate: string,
+    toDate?: string
+}
+
+/**
+ * Generated factory for {@link PauseEntry} record objects.
+ */
+export const PauseEntry = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<PauseEntry, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<PauseEntry>,
+    });
+})();
+
+const FfiConverterTypePauseEntry = (() => {
+    type TypeName = PauseEntry;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                fromDate: FfiConverterString.readFromCursor(c), 
+                toDate: FfiConverterOptionalString.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.fromDate, c);
+            FfiConverterOptionalString.writeIntoCursor(value.toDate, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.fromDate) +
+             FfiConverterOptionalString.allocationSize(value.toDate);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type HabitInput = {
+    startDate: string,
+    archived: boolean,
+    schedules: Array<ScheduleEntry>,
+    pauses: Array<PauseEntry>,
+    checks: Array<CheckEntry>
+}
+
+/**
+ * Generated factory for {@link HabitInput} record objects.
+ */
+export const HabitInput = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<HabitInput, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<HabitInput>,
+    });
+})();
+
+const FfiConverterTypeHabitInput = (() => {
+    type TypeName = HabitInput;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                startDate: FfiConverterString.readFromCursor(c), 
+                archived: FfiConverterBool.readFromCursor(c), 
+                schedules: FfiConverterSequenceTypeScheduleEntry.readFromCursor(c), 
+                pauses: FfiConverterSequenceTypePauseEntry.readFromCursor(c), 
+                checks: FfiConverterSequenceTypeCheckEntry.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.startDate, c);
+            FfiConverterBool.writeIntoCursor(value.archived, c);
+            FfiConverterSequenceTypeScheduleEntry.writeIntoCursor(value.schedules, c);
+            FfiConverterSequenceTypePauseEntry.writeIntoCursor(value.pauses, c);
+            FfiConverterSequenceTypeCheckEntry.writeIntoCursor(value.checks, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.startDate) +
+             FfiConverterBool.allocationSize(value.archived) +
+             FfiConverterSequenceTypeScheduleEntry.allocationSize(value.schedules) +
+             FfiConverterSequenceTypePauseEntry.allocationSize(value.pauses) +
+             FfiConverterSequenceTypeCheckEntry.allocationSize(value.checks);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export enum HabitState {
+    New,
+    Active,
+    Recovery,
+    Broken,
+    Paused
+}
+
+const FfiConverterTypeHabitState = (() => {
+    type TypeName = HabitState;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            switch (c.readI32()) {
+                case 1: return HabitState.New;
+                case 2: return HabitState.Active;
+                case 3: return HabitState.Recovery;
+                case 4: return HabitState.Broken;
+                case 5: return HabitState.Paused;
+                default: throw new UniffiInternalError.UnexpectedEnumCase();
+            }
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            switch (value) {
+                case HabitState.New: return c.writeI32(1);
+                case HabitState.Active: return c.writeI32(2);
+                case HabitState.Recovery: return c.writeI32(3);
+                case HabitState.Broken: return c.writeI32(4);
+                case HabitState.Paused: return c.writeI32(5);
+            }
+        }
+        allocationSize(value: TypeName): number {
+            return 4;
+        }
+    }
+    return new FFIConverter();
+})();
+
+export type WeekProgress = {
+    done: number,
+    target: number
+}
+
+/**
+ * Generated factory for {@link WeekProgress} record objects.
+ */
+export const WeekProgress = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<WeekProgress, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<WeekProgress>,
+    });
+})();
+
+const FfiConverterTypeWeekProgress = (() => {
+    type TypeName = WeekProgress;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                done: FfiConverterUInt32.readFromCursor(c), 
+                target: FfiConverterUInt32.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterUInt32.writeIntoCursor(value.done, c);
+            FfiConverterUInt32.writeIntoCursor(value.target, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterUInt32.allocationSize(value.done) +
+             FfiConverterUInt32.allocationSize(value.target);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type HabitStatus = {
+    state: HabitState,
+    streak: number,
+    bestStreak: number,
+    dueToday: boolean,
+    todayCheck?: CheckKind,
+    weekProgress?: WeekProgress
+}
+
+/**
+ * Generated factory for {@link HabitStatus} record objects.
+ */
+export const HabitStatus = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<HabitStatus, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<HabitStatus>,
+    });
+})();
+
+const FfiConverterTypeHabitStatus = (() => {
+    type TypeName = HabitStatus;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                state: FfiConverterTypeHabitState.readFromCursor(c), 
+                streak: FfiConverterUInt32.readFromCursor(c), 
+                bestStreak: FfiConverterUInt32.readFromCursor(c), 
+                dueToday: FfiConverterBool.readFromCursor(c), 
+                todayCheck: FfiConverterOptionalTypeCheckKind.readFromCursor(c), 
+                weekProgress: FfiConverterOptionalTypeWeekProgress.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterTypeHabitState.writeIntoCursor(value.state, c);
+            FfiConverterUInt32.writeIntoCursor(value.streak, c);
+            FfiConverterUInt32.writeIntoCursor(value.bestStreak, c);
+            FfiConverterBool.writeIntoCursor(value.dueToday, c);
+            FfiConverterOptionalTypeCheckKind.writeIntoCursor(value.todayCheck, c);
+            FfiConverterOptionalTypeWeekProgress.writeIntoCursor(value.weekProgress, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterTypeHabitState.allocationSize(value.state) +
+             FfiConverterUInt32.allocationSize(value.streak) +
+             FfiConverterUInt32.allocationSize(value.bestStreak) +
+             FfiConverterBool.allocationSize(value.dueToday) +
+             FfiConverterOptionalTypeCheckKind.allocationSize(value.todayCheck) +
+             FfiConverterOptionalTypeWeekProgress.allocationSize(value.weekProgress);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type IdentityVotes = {
+    identityId: string,
+    votes: number
+}
+
+/**
+ * Generated factory for {@link IdentityVotes} record objects.
+ */
+export const IdentityVotes = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<IdentityVotes, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<IdentityVotes>,
+    });
+})();
+
+const FfiConverterTypeIdentityVotes = (() => {
+    type TypeName = IdentityVotes;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                identityId: FfiConverterString.readFromCursor(c), 
+                votes: FfiConverterUInt32.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.identityId, c);
+            FfiConverterUInt32.writeIntoCursor(value.votes, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.identityId) +
+             FfiConverterUInt32.allocationSize(value.votes);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export enum DayPart {
+    Morning,
+    Afternoon,
+    Evening,
+    Anytime
+}
+
+const FfiConverterTypeDayPart = (() => {
+    type TypeName = DayPart;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            switch (c.readI32()) {
+                case 1: return DayPart.Morning;
+                case 2: return DayPart.Afternoon;
+                case 3: return DayPart.Evening;
+                case 4: return DayPart.Anytime;
+                default: throw new UniffiInternalError.UnexpectedEnumCase();
+            }
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            switch (value) {
+                case DayPart.Morning: return c.writeI32(1);
+                case DayPart.Afternoon: return c.writeI32(2);
+                case DayPart.Evening: return c.writeI32(3);
+                case DayPart.Anytime: return c.writeI32(4);
+            }
+        }
+        allocationSize(value: TypeName): number {
+            return 4;
+        }
+    }
+    return new FFIConverter();
+})();
+
+export type PlanHabit = {
+    id: string,
+    dayPart: DayPart,
+    position: number,
+    habit: HabitInput
+}
+
+/**
+ * Generated factory for {@link PlanHabit} record objects.
+ */
+export const PlanHabit = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<PlanHabit, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<PlanHabit>,
+    });
+})();
+
+const FfiConverterTypePlanHabit = (() => {
+    type TypeName = PlanHabit;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                id: FfiConverterString.readFromCursor(c), 
+                dayPart: FfiConverterTypeDayPart.readFromCursor(c), 
+                position: FfiConverterInt32.readFromCursor(c), 
+                habit: FfiConverterTypeHabitInput.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.id, c);
+            FfiConverterTypeDayPart.writeIntoCursor(value.dayPart, c);
+            FfiConverterInt32.writeIntoCursor(value.position, c);
+            FfiConverterTypeHabitInput.writeIntoCursor(value.habit, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.id) +
+             FfiConverterTypeDayPart.allocationSize(value.dayPart) +
+             FfiConverterInt32.allocationSize(value.position) +
+             FfiConverterTypeHabitInput.allocationSize(value.habit);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export enum TaskStatus {
+    Open,
+    Done,
+    Cancelled
+}
+
+const FfiConverterTypeTaskStatus = (() => {
+    type TypeName = TaskStatus;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            switch (c.readI32()) {
+                case 1: return TaskStatus.Open;
+                case 2: return TaskStatus.Done;
+                case 3: return TaskStatus.Cancelled;
+                default: throw new UniffiInternalError.UnexpectedEnumCase();
+            }
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            switch (value) {
+                case TaskStatus.Open: return c.writeI32(1);
+                case TaskStatus.Done: return c.writeI32(2);
+                case TaskStatus.Cancelled: return c.writeI32(3);
+            }
+        }
+        allocationSize(value: TypeName): number {
+            return 4;
+        }
+    }
+    return new FFIConverter();
+})();
+
+export type PlanTask = {
+    id: string,
+    status: TaskStatus,
+    plannedDate?: string,
+    dayPart?: DayPart,
+    position: number
+}
+
+/**
+ * Generated factory for {@link PlanTask} record objects.
+ */
+export const PlanTask = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<PlanTask, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<PlanTask>,
+    });
+})();
+
+const FfiConverterTypePlanTask = (() => {
+    type TypeName = PlanTask;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                id: FfiConverterString.readFromCursor(c), 
+                status: FfiConverterTypeTaskStatus.readFromCursor(c), 
+                plannedDate: FfiConverterOptionalString.readFromCursor(c), 
+                dayPart: FfiConverterOptionalTypeDayPart.readFromCursor(c), 
+                position: FfiConverterInt32.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.id, c);
+            FfiConverterTypeTaskStatus.writeIntoCursor(value.status, c);
+            FfiConverterOptionalString.writeIntoCursor(value.plannedDate, c);
+            FfiConverterOptionalTypeDayPart.writeIntoCursor(value.dayPart, c);
+            FfiConverterInt32.writeIntoCursor(value.position, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.id) +
+             FfiConverterTypeTaskStatus.allocationSize(value.status) +
+             FfiConverterOptionalString.allocationSize(value.plannedDate) +
+             FfiConverterOptionalTypeDayPart.allocationSize(value.dayPart) +
+             FfiConverterInt32.allocationSize(value.position);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type PlannedHabit = {
+    id: string,
+    dayPart: DayPart,
+    status: HabitStatus
+}
+
+/**
+ * Generated factory for {@link PlannedHabit} record objects.
+ */
+export const PlannedHabit = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<PlannedHabit, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<PlannedHabit>,
+    });
+})();
+
+const FfiConverterTypePlannedHabit = (() => {
+    type TypeName = PlannedHabit;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                id: FfiConverterString.readFromCursor(c), 
+                dayPart: FfiConverterTypeDayPart.readFromCursor(c), 
+                status: FfiConverterTypeHabitStatus.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.id, c);
+            FfiConverterTypeDayPart.writeIntoCursor(value.dayPart, c);
+            FfiConverterTypeHabitStatus.writeIntoCursor(value.status, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.id) +
+             FfiConverterTypeDayPart.allocationSize(value.dayPart) +
+             FfiConverterTypeHabitStatus.allocationSize(value.status);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type PlannedTask = {
+    id: string,
+    dayPart: DayPart,
+    done: boolean
+}
+
+/**
+ * Generated factory for {@link PlannedTask} record objects.
+ */
+export const PlannedTask = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<PlannedTask, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<PlannedTask>,
+    });
+})();
+
+const FfiConverterTypePlannedTask = (() => {
+    type TypeName = PlannedTask;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                id: FfiConverterString.readFromCursor(c), 
+                dayPart: FfiConverterTypeDayPart.readFromCursor(c), 
+                done: FfiConverterBool.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.id, c);
+            FfiConverterTypeDayPart.writeIntoCursor(value.dayPart, c);
+            FfiConverterBool.writeIntoCursor(value.done, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.id) +
+             FfiConverterTypeDayPart.allocationSize(value.dayPart) +
+             FfiConverterBool.allocationSize(value.done);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type TodayPlan = {
+    habits: Array<PlannedHabit>,
+    tasks: Array<PlannedTask>
+}
+
+/**
+ * Generated factory for {@link TodayPlan} record objects.
+ */
+export const TodayPlan = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<TodayPlan, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<TodayPlan>,
+    });
+})();
+
+const FfiConverterTypeTodayPlan = (() => {
+    type TypeName = TodayPlan;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                habits: FfiConverterSequenceTypePlannedHabit.readFromCursor(c), 
+                tasks: FfiConverterSequenceTypePlannedTask.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterSequenceTypePlannedHabit.writeIntoCursor(value.habits, c);
+            FfiConverterSequenceTypePlannedTask.writeIntoCursor(value.tasks, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterSequenceTypePlannedHabit.allocationSize(value.habits) +
+             FfiConverterSequenceTypePlannedTask.allocationSize(value.tasks);
+            
+        }
+    };
+    return new FFIConverter();
+})();
+
+export type VoteHabit = {
+    identityId: string,
+    checkDates: Array<string>
+}
+
+/**
+ * Generated factory for {@link VoteHabit} record objects.
+ */
+export const VoteHabit = (() => {
+    const defaults = () => ({
+    });
+    const create = (() => {
+        return uniffiCreateRecord<VoteHabit, ReturnType<typeof defaults>>(defaults);
+    })();
+    return Object.freeze({
+        create,
+        new: create,
+        defaults: () => Object.freeze(defaults()) as Partial<VoteHabit>,
+    });
+})();
+
+const FfiConverterTypeVoteHabit = (() => {
+    type TypeName = VoteHabit;
+    class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+        readFromCursor(c: UniffiCursor): TypeName {
+            return {
+                identityId: FfiConverterString.readFromCursor(c), 
+                checkDates: FfiConverterSequenceString.readFromCursor(c)
+            };
+        }
+        writeIntoCursor(value: TypeName, c: UniffiCursor): void {
+            FfiConverterString.writeIntoCursor(value.identityId, c);
+            FfiConverterSequenceString.writeIntoCursor(value.checkDates, c);
+        }
+        allocationSize(value: TypeName): number {
+            return FfiConverterString.allocationSize(value.identityId) +
+             FfiConverterSequenceString.allocationSize(value.checkDates);
+            
+        }
+    };
+    return new FFIConverter();
+})();
 
 
 // Error type: EngineFfiError
@@ -214,6 +1216,51 @@ const FfiConverterTypeEngineFfiError = (() => {
     return new FFIConverter();
 })();
 
+// FfiConverter for Array<ScheduleEntry>
+const FfiConverterSequenceTypeScheduleEntry = new FfiConverterArray(FfiConverterTypeScheduleEntry);
+
+// FfiConverter for string | undefined
+const FfiConverterOptionalString = new FfiConverterOptional(FfiConverterString);
+
+// FfiConverter for Array<PauseEntry>
+const FfiConverterSequenceTypePauseEntry = new FfiConverterArray(FfiConverterTypePauseEntry);
+
+// FfiConverter for Array<CheckEntry>
+const FfiConverterSequenceTypeCheckEntry = new FfiConverterArray(FfiConverterTypeCheckEntry);
+
+// FfiConverter for CheckKind | undefined
+const FfiConverterOptionalTypeCheckKind = new FfiConverterOptional(FfiConverterTypeCheckKind);
+
+// FfiConverter for WeekProgress | undefined
+const FfiConverterOptionalTypeWeekProgress = new FfiConverterOptional(FfiConverterTypeWeekProgress);
+
+// FfiConverter for DayPart | undefined
+const FfiConverterOptionalTypeDayPart = new FfiConverterOptional(FfiConverterTypeDayPart);
+
+// FfiConverter for Array<PlannedHabit>
+const FfiConverterSequenceTypePlannedHabit = new FfiConverterArray(FfiConverterTypePlannedHabit);
+
+// FfiConverter for Array<PlannedTask>
+const FfiConverterSequenceTypePlannedTask = new FfiConverterArray(FfiConverterTypePlannedTask);
+
+// FfiConverter for Array<string>
+const FfiConverterSequenceString = new FfiConverterArray(FfiConverterString);
+
+// FfiConverter for Array<PlanTask>
+const FfiConverterSequenceTypePlanTask = new FfiConverterArray(FfiConverterTypePlanTask);
+
+// FfiConverter for Array<CheckRecord>
+const FfiConverterSequenceTypeCheckRecord = new FfiConverterArray(FfiConverterTypeCheckRecord);
+
+// FfiConverter for Array<PlanHabit>
+const FfiConverterSequenceTypePlanHabit = new FfiConverterArray(FfiConverterTypePlanHabit);
+
+// FfiConverter for Array<VoteHabit>
+const FfiConverterSequenceTypeVoteHabit = new FfiConverterArray(FfiConverterTypeVoteHabit);
+
+// FfiConverter for Array<IdentityVotes>
+const FfiConverterSequenceTypeIdentityVotes = new FfiConverterArray(FfiConverterTypeIdentityVotes);
+
 
 /**
  * This should be called before anything else.
@@ -233,11 +1280,41 @@ function uniffiEnsureInitialized() {
     if (bindingsContractVersion !== scaffoldingContractVersion) {
         throw new UniffiInternalError.ContractVersionMismatch(scaffoldingContractVersion, bindingsContractVersion);
     }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_add_days() !== 33689) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_add_days");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_can_check() !== 974) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_can_check");
+    }
     if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_engine_api_version() !== 54725) {
         throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_engine_api_version");
     }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_habit_status() !== 8293) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_habit_status");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_inbox() !== 7565) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_inbox");
+    }
     if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_local_date() !== 59363) {
         throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_local_date");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_resolve_checks() !== 63861) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_resolve_checks");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_review_week() !== 64814) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_review_week");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_today_plan() !== 35722) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_today_plan");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_validate_schedule() !== 11359) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_validate_schedule");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_week_start() !== 26305) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_week_start");
+    }
+    if (nativeModule().ubrn_uniffi_atime_core_ffi_checksum_func_week_votes() !== 9767) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_atime_core_ffi_checksum_func_week_votes");
     }
 
     }
@@ -245,6 +1322,24 @@ function uniffiEnsureInitialized() {
 export default Object.freeze({
   initialize: uniffiEnsureInitialized,
   converters: {
+    FfiConverterTypeCheckEntry,
+    FfiConverterTypeCheckKind,
+    FfiConverterTypeCheckRecord,
+    FfiConverterTypeDayPart,
     FfiConverterTypeEngineFfiError,
+    FfiConverterTypeHabitInput,
+    FfiConverterTypeHabitState,
+    FfiConverterTypeHabitStatus,
+    FfiConverterTypeIdentityVotes,
+    FfiConverterTypePauseEntry,
+    FfiConverterTypePlanHabit,
+    FfiConverterTypePlanTask,
+    FfiConverterTypePlannedHabit,
+    FfiConverterTypePlannedTask,
+    FfiConverterTypeScheduleEntry,
+    FfiConverterTypeTaskStatus,
+    FfiConverterTypeTodayPlan,
+    FfiConverterTypeVoteHabit,
+    FfiConverterTypeWeekProgress,
   }
 });
