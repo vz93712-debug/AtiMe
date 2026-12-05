@@ -1,0 +1,18 @@
+[package]
+name = "atime-core"
+version = "0.0.0"
+description = "Движок правил Atime: расписания, стрики, даты (ADR-004)"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+# rlib для atime-sync и тестов; cdylib/staticlib для привязок
+# UniFFI и PyO3 добавятся в спайке R4.
+crate-type = ["rlib"]
+
+[dependencies]
+
+[lints]
+workspace = true
