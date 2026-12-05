@@ -1,4 +1,4 @@
-# R2: каждый PR проходит эти проверки, красный CI блокирует merge.
+# Каждый PR проходит эти проверки, красный CI блокирует merge (R2, R3).
 name: CI
 
 on:
@@ -18,12 +18,16 @@ jobs:
     name: app (tsc, eslint, jest)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
+          node-version-file: app/.nvmrc
           cache: npm
+          cache-dependency-path: app/package-lock.json
       - name: npm ci (без флагов, NFR-06)
         run: npm ci
       - name: TypeScript (FE-3)
@@ -32,6 +36,40 @@ jobs:
         run: npm run lint
       - name: Jest
         run: npm test -- --ci
+
+  core:
+    name: core (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rust toolchain из rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test
+        run: cargo test --workspace
+
+  contracts:
+    name: contracts (redocly lint, M-3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Линтер OpenAPI
+        env:
+          REDOCLY_TELEMETRY: "off"
+          REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
+        run: npx --yes @redocly/cli@2.84.0 lint openapi.yaml
 
   gitleaks:
     name: gitleaks (FE-9)

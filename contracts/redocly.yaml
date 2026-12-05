@@ -1,0 +1,14 @@
+# Линтер контракта (M-3, DOC-05). Запуск: npx @redocly/cli lint contracts/openapi.yaml
+extends:
+  - recommended
+rules:
+  # M-3: у каждой операции ровно один тег модуля, и он объявлен в tags
+  operation-tag-defined: error
+  operation-singular-tag: error
+  operation-operationId-unique: error
+  # Черновик M2–M3: summary и 4xx добавляются при доработке DOC-06,
+  # до начала M2 эти правила переводятся в error.
+  operation-summary: warn
+  operation-4xx-response: warn
+  no-unused-components: warn
+  info-license: off
