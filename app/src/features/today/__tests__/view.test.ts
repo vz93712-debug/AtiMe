@@ -96,19 +96,20 @@ test("секции идут по частям дня, порядок внутр�
   const view = buildTodayView(source, TODAY, plan);
 
   expect(plan).toHaveBeenCalledWith(expect.any(Array), expect.any(Array), TODAY);
-  expect(view.sections.map((s) => [s.dayPart, s.items.map((i) => i.id)])).toEqual([
-    ["morning", ["h-run"]],
-    ["evening", ["h-read", "t-1"]],
-    ["anytime", ["t-2"]],
+  expect(view.sections.map((s) => [s.dayPart, s.tasks.map((i) => i.id), s.habits.map((i) => i.id)])).toEqual([
+    ["morning", [], ["h-run"]],
+    ["afternoon", [], []],
+    ["evening", ["t-1"], ["h-read"]],
+    ["anytime", ["t-2"], []],
   ]);
-  expect(view.sections[0]?.items[0]).toMatchObject({
+  expect(view.sections[0]?.habits[0]).toMatchObject({
     kind: "habit",
     action: "Пробежка",
     state: "recovery",
     streak: 4,
     recoveryHint: true,
   });
-  expect(view.sections[1]?.items[0]).toMatchObject({ check: "mini", recoveryHint: false });
+  expect(view.sections[2]?.habits[0]).toMatchObject({ check: "mini", recoveryHint: false });
   expect(view).toMatchObject({ total: 4, done: 2 });
 });
 
@@ -120,13 +121,19 @@ test("подсказка двухминутки только в восстано
     ],
     tasks: [],
   });
-  const items = buildTodayView(source, TODAY, plan).sections.flatMap((s) => s.items);
-  expect(items.map((i) => i.kind === "habit" && i.recoveryHint)).toEqual([false, false]);
+  const habits = buildTodayView(source, TODAY, plan).sections.flatMap((s) => s.habits);
+  expect(habits.map((h) => h.recoveryHint)).toEqual([false, false]);
 });
 
-test("пустой день — нет секций", () => {
+test("пустой день — четыре пустых блока, как в v1", () => {
   const view = buildTodayView(source, TODAY, () => ({ habits: [], tasks: [] }));
-  expect(view).toEqual({ sections: [], total: 0, done: 0 });
+  expect(view.sections.map((s) => [s.dayPart, s.tasks.length + s.habits.length])).toEqual([
+    ["morning", 0],
+    ["afternoon", 0],
+    ["evening", 0],
+    ["anytime", 0],
+  ]);
+  expect(view).toMatchObject({ total: 0, done: 0 });
 });
 
 test.each([

@@ -1,14 +1,14 @@
-// Экран «Сегодня» по готовой модели: состояния и жесты отметки.
+// Экран дня по готовой модели: раскладка v1, состояния и жесты отметки.
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { ThemeProvider } from "../../../shared/theme";
 import type { TodayActions } from "../model/useTodayActions";
-import type { TodayHabitItem, TodayView } from "../model/view";
-import { TodayContent, dateTitle } from "../ui/TodayContent";
+import type { TodayReady } from "../model/useTodayData";
+import type { TodayHabitItem, TodaySection, TodayView } from "../model/view";
+import { TodayContent } from "../ui/TodayContent";
+import { dateTitle } from "../ui/dateText";
 
-jest.mock("react-native-safe-area-context", () =>
-  jest.requireActual("react-native-safe-area-context/jest/mock").default,
-);
+const TODAY = "2026-12-05";
 
 const habit = (over: Partial<TodayHabitItem> = {}): TodayHabitItem => ({
   kind: "habit",
@@ -24,6 +24,25 @@ const habit = (over: Partial<TodayHabitItem> = {}): TodayHabitItem => ({
   ...over,
 });
 
+const ribbon: TodayReady["ribbon"] = [
+  { date: "2026-12-03", weekday: 4, day: 3, isToday: false },
+  { date: "2026-12-04", weekday: 5, day: 4, isToday: false },
+  { date: TODAY, weekday: 6, day: 5, isToday: true },
+  { date: "2026-12-06", weekday: 7, day: 6, isToday: false },
+  { date: "2026-12-07", weekday: 1, day: 7, isToday: false },
+];
+
+function view(parts: Partial<Record<TodaySection["dayPart"], Partial<TodaySection>>>, done = 0): TodayView {
+  const sections = (["morning", "afternoon", "evening", "anytime"] as const).map((dayPart) => ({
+    dayPart,
+    tasks: [],
+    habits: [],
+    ...parts[dayPart],
+  }));
+  const total = sections.reduce((n, s) => n + s.tasks.length + s.habits.length, 0);
+  return { sections, total, done };
+}
+
 function actions(): jest.Mocked<TodayActions> {
   return {
     checkHabit: jest.fn<Promise<void>, Parameters<TodayActions["checkHabit"]>>(async () => undefined),
@@ -32,13 +51,18 @@ function actions(): jest.Mocked<TodayActions> {
   };
 }
 
-async function show(view: TodayView, acts = actions()) {
+async function show(v: TodayView, over: Partial<TodayReady> = {}, acts = actions()) {
+  const onSelectDate = jest.fn();
   await render(
     <ThemeProvider preference="dark">
-      <TodayContent today="2026-12-05" view={view} actions={acts} />
+      <TodayContent
+        data={{ today: TODAY, date: TODAY, editable: true, ribbon, view: v, ...over }}
+        actions={acts}
+        onSelectDate={onSelectDate}
+      />
     </ThemeProvider>,
   );
-  return acts;
+  return { acts, onSelectDate };
 }
 
 test("дата в заголовке — по-русски без вычислений", () => {
@@ -46,20 +70,27 @@ test("дата в заголовке — по-русски без вычисле
   expect(dateTitle("2027-01-31")).toBe("31 января");
 });
 
-test("пустой день показывает пустое состояние и поле задачи", async () => {
-  await show({ sections: [], total: 0, done: 0 });
-  expect(screen.getByTestId("today-empty")).toBeOnTheScreen();
+test("пустой день: четыре блока с пустыми местами и поле задачи", async () => {
+  await show(view({}));
+  expect(screen.getAllByText("Ничего не запланировано")).toHaveLength(4);
+  expect(screen.getByRole("header", { name: "Утро" })).toBeOnTheScreen();
   expect(screen.queryByTestId("today-progress")).toBeNull();
   expect(screen.getByLabelText("Новая задача")).toBeOnTheScreen();
 });
 
+test("лента дат: сегодня выбрано, тап выбирает другой день", async () => {
+  const { onSelectDate } = await show(view({}));
+  expect(screen.getByRole("button", { name: "сегодня, 5 декабря" })).toBeSelected();
+  await fireEvent.press(screen.getByRole("button", { name: "пятница, 4 декабря" }));
+  expect(onSelectDate).toHaveBeenCalledWith("2026-12-04");
+});
+
 test("тап — полная отметка, удержание и действие TalkBack — двухминутная", async () => {
-  const item = habit();
-  const acts = await show({ sections: [{ dayPart: "morning", items: [item] }], total: 1, done: 0 });
+  const { acts } = await show(view({ morning: { habits: [habit()] } }));
   const row = screen.getByRole("checkbox", { name: /Пробежка/ });
   expect(row).not.toBeChecked();
-  expect(screen.getByText("Утро")).toBeOnTheScreen();
   expect(screen.getByText("Серия: 3")).toBeOnTheScreen();
+  expect(screen.getByText("Привычки")).toBeOnTheScreen();
 
   await fireEvent.press(row);
   await fireEvent(row, "longPress");
@@ -68,38 +99,42 @@ test("тап — полная отметка, удержание и действ
 });
 
 test("двухминутная отметка видна не только цветом", async () => {
-  await show({
-    sections: [{ dayPart: "evening", items: [habit({ check: "mini" })] }],
-    total: 1,
-    done: 1,
-  });
+  await show(view({ evening: { habits: [habit({ check: "mini" })] } }, 1));
   expect(screen.getByRole("checkbox", { name: /Пробежка/ })).toBePartiallyChecked();
   expect(screen.getByText("Сделана двухминутная версия")).toBeOnTheScreen();
   expect(screen.getByTestId("today-all-done")).toBeOnTheScreen();
 });
 
 test("в восстановлении — подсказка с двухминутной версией (FR-TOD-02)", async () => {
-  await show({
-    sections: [{ dayPart: "morning", items: [habit({ state: "recovery", recoveryHint: true })] }],
-    total: 1,
-    done: 0,
-  });
+  await show(view({ morning: { habits: [habit({ state: "recovery", recoveryHint: true })] } }));
   expect(screen.getByTestId("habit-h1-hint")).toHaveTextContent(/надеть кроссовки/);
 });
 
-test("задача отмечается тапом, прогресс считает и задачи", async () => {
-  const acts = await show({
-    sections: [{ dayPart: "anytime", items: [habit({ check: "full" }), { kind: "task", id: "t1", title: "Купить хлеб", done: false }] }],
-    total: 2,
-    done: 1,
+test("день только для просмотра: отметка недоступна, подсказка видна", async () => {
+  const { acts } = await show(view({ morning: { habits: [habit({ recoveryHint: true })] } }), {
+    date: "2026-12-03",
+    editable: false,
   });
-  expect(screen.getByTestId("today-progress")).toHaveTextContent("Сделано 1 из 2");
+  expect(screen.getByRole("header", { name: "3 декабря" })).toBeOnTheScreen();
+  expect(screen.getByTestId("today-read-only")).toBeOnTheScreen();
+  const row = screen.getByRole("checkbox", { name: /Пробежка/ });
+  expect(row).toBeDisabled();
+  await fireEvent.press(row);
+  expect(acts.checkHabit).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("habit-h1-hint")).toBeNull();
+});
+
+test("задача отмечается тапом, прогресс считает и задачи", async () => {
+  const { acts } = await show(
+    view({ anytime: { habits: [habit({ check: "full" })], tasks: [{ kind: "task", id: "t1", title: "Купить хлеб", done: false }] } }, 1),
+  );
+  expect(screen.getByLabelText("Сделано 1 из 2")).toHaveTextContent("1/2");
   await fireEvent.press(screen.getByRole("checkbox", { name: /Купить хлеб/ }));
   expect(acts.toggleTask).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
 });
 
 test("быстрая задача: Enter создаёт и очищает поле, пустую не создаёт", async () => {
-  const acts = await show({ sections: [], total: 0, done: 0 });
+  const { acts } = await show(view({}));
   const input = screen.getByLabelText("Новая задача");
   expect(screen.getByRole("button", { name: "Добавить" })).toBeDisabled();
 

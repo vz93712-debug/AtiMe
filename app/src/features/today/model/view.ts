@@ -78,9 +78,11 @@ export interface TodayTaskItem {
 
 export type TodayItem = TodayHabitItem | TodayTaskItem;
 
+/** Блок части дня, как в v1: сначала задачи, ниже блок привычек. */
 export interface TodaySection {
   dayPart: DayPart;
-  items: TodayItem[];
+  tasks: TodayTaskItem[];
+  habits: TodayHabitItem[];
 }
 
 export interface TodayView {
@@ -146,18 +148,14 @@ export function buildTodayView(source: TodaySource, today: LocalDate, plan: Plan
   const result = plan(inputs.habits, inputs.tasks, today);
   const habitsById = new Map(source.habits.map((h) => [h.id, h]));
   const tasksById = new Map(source.tasks.map((t) => [t.id, t]));
-  const byPart = new Map<DayPart, TodayItem[]>();
-  const push = (part: DayPart, item: TodayItem) => {
-    const list = byPart.get(part);
-    if (list) list.push(item);
-    else byPart.set(part, [item]);
-  };
+  const sections: TodaySection[] = DAY_PARTS.map((dayPart) => ({ dayPart, tasks: [], habits: [] }));
+  const sectionOf = (part: DayPart) => sections[DAY_PARTS.indexOf(part)] as TodaySection;
 
   for (const planned of result.habits) {
     const habit = habitsById.get(planned.id);
     if (!habit) continue;
     const { status } = planned;
-    push(planned.dayPart, {
+    sectionOf(planned.dayPart).habits.push({
       kind: "habit",
       id: habit.id,
       action: habit.action,
@@ -173,16 +171,13 @@ export function buildTodayView(source: TodaySource, today: LocalDate, plan: Plan
   for (const planned of result.tasks) {
     const task = tasksById.get(planned.id);
     if (!task) continue;
-    push(planned.dayPart, { kind: "task", id: task.id, title: task.title, done: planned.done });
+    sectionOf(planned.dayPart).tasks.push({ kind: "task", id: task.id, title: task.title, done: planned.done });
   }
 
-  const sections = DAY_PARTS.flatMap((dayPart) => {
-    const items = byPart.get(dayPart);
-    return items ? [{ dayPart, items }] : [];
-  });
-  const items = sections.flatMap((s) => s.items);
-  const done = items.filter((i) => (i.kind === "habit" ? i.check !== null : i.done)).length;
-  return { sections, total: items.length, done };
+  const habits = sections.flatMap((s) => s.habits);
+  const tasks = sections.flatMap((s) => s.tasks);
+  const done = habits.filter((h) => h.check !== null).length + tasks.filter((t) => t.done).length;
+  return { sections, total: habits.length + tasks.length, done };
 }
 
 export type CheckGesture = "tap" | "long_press";

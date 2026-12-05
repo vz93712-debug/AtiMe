@@ -29,17 +29,21 @@ async function guarded(action: () => Promise<void>): Promise<boolean> {
   }
 }
 
-export function useTodayActions(today: LocalDate | null, db: Database = getDatabase()): TodayActions {
+/**
+ * date — показанный день; null, пока данные грузятся или день нельзя менять
+ * (тогда отметки игнорируются, задачи и быстрый ввод работают).
+ */
+export function useTodayActions(date: LocalDate | null, db: Database = getDatabase()): TodayActions {
   return useMemo(() => {
     const checks = createCheckRepo(db);
     const tasks = createTaskRepo(db);
     return {
       async checkHabit(item, gesture) {
-        if (today === null) return;
+        if (date === null) return;
         const next = nextCheck(item.check, gesture);
         if (next === item.check) return;
         await guarded(() =>
-          next === null ? checks.clear(item.id, today) : checks.set(item.id, today, next).then(() => undefined),
+          next === null ? checks.clear(item.id, date) : checks.set(item.id, date, next).then(() => undefined),
         );
       },
       async toggleTask(item) {
@@ -51,5 +55,5 @@ export function useTodayActions(today: LocalDate | null, db: Database = getDatab
         return ok;
       },
     };
-  }, [db, today]);
+  }, [db, date]);
 }

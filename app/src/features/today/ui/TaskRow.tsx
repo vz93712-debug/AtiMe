@@ -1,9 +1,10 @@
-import { View } from "react-native";
+import { Pressable } from "react-native";
 
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText, Card } from "../../../shared/ui";
+import { AppText } from "../../../shared/ui";
 import type { TodayTaskItem } from "../model/view";
+import { CheckMark } from "./CheckMark";
 
 const t = ru.today.task;
 
@@ -12,43 +13,39 @@ type Props = {
   onToggle: (item: TodayTaskItem) => void;
 };
 
-/** Задача, запланированная на сегодня: тап отмечает или снимает выполнение. */
+/** Карточка задачи, как в v1: текст слева, квадратная отметка справа. */
 export function TaskRow({ item, onToggle }: Props) {
   const styles = useStyles();
   return (
-    <Card
+    <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={`${item.title}. ${item.done ? t.done : t.open}`}
       accessibilityHint={t.hint}
       accessibilityState={{ checked: item.done }}
       onPress={() => onToggle(item)}
       testID={`task-${item.id}`}
+      style={({ pressed }) => [styles.card, item.done && styles.done, pressed && styles.pressed]}
     >
-      <View style={styles.row}>
-        <View style={[styles.box, item.done && styles.boxDone]}>
-          {item.done ? <AppText style={styles.glyph}>{ru.today.habit.checkGlyph}</AppText> : null}
-        </View>
-        <AppText style={[styles.title, item.done && styles.done]} tone={item.done ? "secondary" : "primary"}>
-          {item.title}
-        </AppText>
-      </View>
-    </Card>
+      <AppText style={[styles.title, item.done && styles.strike]}>{item.title}</AppText>
+      <CheckMark shape="square" state={item.done ? "full" : "none"} />
+    </Pressable>
   );
 }
 
 const useStyles = makeStyles((th) => ({
-  row: { flexDirection: "row", alignItems: "center", gap: th.spacing.md },
-  box: {
-    width: 24,
-    height: 24,
-    borderRadius: th.radius.sm,
-    borderWidth: 2,
-    borderColor: th.colors.outline,
+  card: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: th.spacing.md,
+    padding: th.spacing.lg,
+    minHeight: 72,
+    borderRadius: th.radius.md,
+    borderWidth: 1,
+    borderColor: th.colors.border,
+    backgroundColor: th.colors.surfaceRaised,
   },
-  boxDone: { backgroundColor: th.colors.accent, borderColor: th.colors.accent },
-  glyph: { ...th.typography.caption, color: th.colors.onAccent },
-  title: { flex: 1 },
-  done: { textDecorationLine: "line-through" },
+  done: { opacity: 0.6 },
+  pressed: { opacity: 0.8 },
+  title: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: "500" },
+  strike: { textDecorationLine: "line-through" },
 }));

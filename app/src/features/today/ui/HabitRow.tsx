@@ -1,16 +1,19 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { format } from "../../../shared/i18n/format";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText, Card } from "../../../shared/ui";
+import { AppText } from "../../../shared/ui";
 import type { CheckGesture, TodayHabitItem } from "../model/view";
+import { CheckMark } from "./CheckMark";
 
 const t = ru.today.habit;
 const MINI_ACTION = "mini";
 
 type Props = {
   item: TodayHabitItem;
+  /** false — день только для просмотра (FR-HAB-06) */
+  editable: boolean;
   onCheck: (item: TodayHabitItem, gesture: CheckGesture) => void;
 };
 
@@ -20,75 +23,94 @@ function statusText(item: TodayHabitItem): string {
   return t.notChecked;
 }
 
-/** Привычка на «Сегодня» (FR-HAB-05): тап — полная, удержание — двухминутная. */
-export function HabitRow({ item, onCheck }: Props) {
+/**
+ * Привычка-«таблетка», как рутина в v1 (FR-HAB-05): тап — полная отметка,
+ * удержание и действие TalkBack — двухминутная, повторный тап снимает.
+ */
+export function HabitRow({ item, editable, onCheck }: Props) {
   const styles = useStyles();
   const checked = item.check !== null;
-  const details = [
-    item.anchor ? format(t.anchor, { anchor: item.anchor }) : null,
-    item.streak > 0 ? format(t.streak, { n: item.streak }) : null,
-    item.weekProgress ? format(t.weekProgress, item.weekProgress) : null,
-  ].filter((line): line is string => line !== null);
+  const progress = item.weekProgress ? format(t.weekProgress, item.weekProgress) : null;
+  const streak = item.streak > 0 ? format(t.streak, { n: item.streak }) : null;
+  const label = [item.action, statusText(item), item.anchor && format(t.anchor, { anchor: item.anchor }), streak, progress]
+    .filter(Boolean)
+    .join(". ");
 
   return (
-    <Card
+    <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={[item.action, statusText(item), ...details].join(". ")}
-      accessibilityHint={checked ? t.hintChecked : t.hint}
-      accessibilityState={{ checked: item.check === "mini" ? "mixed" : checked }}
-      accessibilityActions={[{ name: MINI_ACTION, label: t.miniAction }]}
+      accessibilityLabel={label}
+      accessibilityHint={editable ? (checked ? t.hintChecked : t.hint) : ru.today.readOnly}
+      accessibilityState={{ checked: item.check === "mini" ? "mixed" : checked, disabled: !editable }}
+      accessibilityActions={editable ? [{ name: MINI_ACTION, label: t.miniAction }] : []}
       onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === MINI_ACTION) onCheck(item, "long_press");
+        if (editable && event.nativeEvent.actionName === MINI_ACTION) onCheck(item, "long_press");
       }}
+      disabled={!editable}
       onPress={() => onCheck(item, "tap")}
       onLongPress={() => onCheck(item, "long_press")}
       testID={`habit-${item.id}`}
+      style={({ pressed }) => [styles.pill, checked && styles.checked, pressed && styles.pressed]}
     >
-      <View style={styles.row}>
-        <View
-          style={[styles.mark, item.check === "full" && styles.markFull, item.check === "mini" && styles.markMini]}
-        >
-          {checked ? (
-            <AppText style={item.check === "full" ? styles.glyphFull : styles.glyphMini}>{t.checkGlyph}</AppText>
-          ) : null}
-        </View>
-        <View style={styles.text}>
-          <AppText variant="label">{item.action}</AppText>
-          {checked ? (
-            <AppText variant="caption" tone="success">
-              {statusText(item)}
+      <View style={styles.content}>
+        <View style={styles.meta}>
+          <AppText variant="caption" tone="secondary">
+            {t.repeatIcon}
+          </AppText>
+          {item.anchor ? (
+            <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
+              {format(t.anchor, { anchor: item.anchor })}
             </AppText>
           ) : null}
-          {details.map((line) => (
-            <AppText key={line} variant="caption" tone="secondary">
-              {line}
-            </AppText>
-          ))}
         </View>
+        <AppText style={styles.title}>{item.action}</AppText>
+        {streak ? (
+          <View style={styles.meta}>
+            <AppText variant="caption">{t.streakIcon}</AppText>
+            <AppText variant="caption" tone="accent" style={styles.bold}>
+              {streak}
+            </AppText>
+          </View>
+        ) : null}
+        {progress ? (
+          <AppText variant="caption" tone="secondary">
+            {progress}
+          </AppText>
+        ) : null}
+        {item.check === "mini" ? (
+          <AppText variant="caption" tone="success">
+            {t.checkedMini}
+          </AppText>
+        ) : null}
+        {item.recoveryHint && editable ? (
+          <AppText variant="caption" tone="accent" testID={`habit-${item.id}-hint`}>
+            {format(t.recoveryHint, { mini: item.miniAction })}
+          </AppText>
+        ) : null}
       </View>
-      {item.recoveryHint ? (
-        <AppText variant="caption" tone="accent" testID={`habit-${item.id}-hint`}>
-          {format(t.recoveryHint, { mini: item.miniAction })}
-        </AppText>
-      ) : null}
-    </Card>
+      <CheckMark shape="circle" state={item.check ?? "none"} disabled={!editable} />
+    </Pressable>
   );
 }
 
 const useStyles = makeStyles((th) => ({
-  row: { flexDirection: "row", alignItems: "center", gap: th.spacing.md },
-  mark: {
-    width: 28,
-    height: 28,
-    borderRadius: th.radius.full,
-    borderWidth: 2,
-    borderColor: th.colors.outline,
+  pill: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: th.spacing.md,
+    paddingVertical: th.spacing.md,
+    paddingHorizontal: th.spacing.lg,
+    minHeight: 64,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: th.colors.border,
+    backgroundColor: th.colors.background,
   },
-  markFull: { backgroundColor: th.colors.accent, borderColor: th.colors.accent },
-  markMini: { backgroundColor: th.colors.accentSoft, borderColor: th.colors.accent },
-  glyphFull: { ...th.typography.label, color: th.colors.onAccent },
-  glyphMini: { ...th.typography.label, color: th.colors.onAccentSoft },
-  text: { flex: 1, gap: 2 },
+  checked: { opacity: 0.6 },
+  pressed: { opacity: 0.8 },
+  content: { flex: 1, gap: 4 },
+  meta: { flexDirection: "row", alignItems: "center", gap: th.spacing.sm },
+  flex: { flex: 1 },
+  title: { fontSize: 15, lineHeight: 20, fontWeight: "500" },
+  bold: { fontWeight: "700" },
 }));

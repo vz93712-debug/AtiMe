@@ -4,66 +4,72 @@ import type { LocalDate } from "../../../core/domain";
 import { format } from "../../../shared/i18n/format";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText, Card, EmptyState } from "../../../shared/ui";
+import { AppText } from "../../../shared/ui";
 import type { TodayActions } from "../model/useTodayActions";
-import type { TodayView } from "../model/view";
-import { HabitRow } from "./HabitRow";
+import type { TodayReady } from "../model/useTodayData";
+import { DateRibbon } from "./DateRibbon";
+import { DayBlock } from "./DayBlock";
 import { QuickAddTask } from "./QuickAddTask";
-import { TaskRow } from "./TaskRow";
+import { dateTitle } from "./dateText";
 
 const t = ru.today;
 
-type MonthKey = keyof typeof ru.months;
-
-/** «5 декабря» из YYYY-MM-DD: только подстановка, без вычислений с датой. */
-export function dateTitle(date: LocalDate): string {
-  const month = ru.months[date.slice(5, 7) as MonthKey] ?? "";
-  return format(t.date, { day: Number(date.slice(8, 10)), month });
-}
-
 type Props = {
-  today: LocalDate;
-  view: TodayView;
+  data: Omit<TodayReady, "status">;
   actions: TodayActions;
+  onSelectDate: (date: LocalDate) => void;
 };
 
-/** Экран «Сегодня» по готовой модели: состояния пустого дня и «всё сделано». */
-export function TodayContent({ today, view, actions }: Props) {
+/** Экран дня в раскладке v1: шапка, лента дат, блоки частей дня, быстрая задача. */
+export function TodayContent({ data, actions, onSelectDate }: Props) {
   const styles = useStyles();
+  const { view } = data;
   const allDone = view.total > 0 && view.done === view.total;
+  const counts = { done: view.done, total: view.total };
   return (
     <>
       <View style={styles.header}>
-        <AppText variant="title">{t.title}</AppText>
-        <AppText tone="secondary">{dateTitle(today)}</AppText>
-        {view.total > 0 ? (
-          <AppText variant="caption" tone="secondary" testID="today-progress">
-            {format(t.progress, { done: view.done, total: view.total })}
-          </AppText>
-        ) : null}
+        <View style={styles.side} />
+        <AppText accessibilityRole="header" style={styles.title}>
+          {data.date === data.today ? t.title : dateTitle(data.date)}
+        </AppText>
+        <View style={styles.side}>
+          {view.total > 0 ? (
+            <View style={styles.progress} accessible accessibilityLabel={format(t.progressLabel, counts)} testID="today-progress">
+              <AppText variant="caption" tone="secondary" style={styles.bold}>
+                {format(t.progress, counts)}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
       </View>
 
-      {view.total === 0 ? <EmptyState title={t.emptyTitle} body={t.emptyBody} testID="today-empty" /> : null}
-      {allDone ? (
-        <Card testID="today-all-done">
-          <AppText variant="heading" tone="success">
+      <DateRibbon days={data.ribbon} selected={data.date} onSelect={onSelectDate} />
+
+      {data.editable ? null : (
+        <AppText variant="caption" tone="secondary" testID="today-read-only">
+          {t.readOnly}
+        </AppText>
+      )}
+      {allDone && data.date === data.today ? (
+        <View style={styles.allDone} testID="today-all-done">
+          <AppText variant="label" tone="success">
             {t.allDoneTitle}
           </AppText>
-          <AppText tone="secondary">{t.allDoneBody}</AppText>
-        </Card>
+          <AppText variant="caption" tone="secondary">
+            {t.allDoneBody}
+          </AppText>
+        </View>
       ) : null}
 
       {view.sections.map((section) => (
-        <View key={section.dayPart} style={styles.section}>
-          <AppText variant="heading">{ru.dayParts[section.dayPart]}</AppText>
-          {section.items.map((item) =>
-            item.kind === "habit" ? (
-              <HabitRow key={item.id} item={item} onCheck={(i, g) => void actions.checkHabit(i, g)} />
-            ) : (
-              <TaskRow key={item.id} item={item} onToggle={(i) => void actions.toggleTask(i)} />
-            ),
-          )}
-        </View>
+        <DayBlock
+          key={section.dayPart}
+          section={section}
+          editable={data.editable}
+          onCheck={(item, gesture) => void actions.checkHabit(item, gesture)}
+          onToggleTask={(item) => void actions.toggleTask(item)}
+        />
       ))}
 
       <QuickAddTask onAdd={actions.addTask} />
@@ -72,6 +78,27 @@ export function TodayContent({ today, view, actions }: Props) {
 }
 
 const useStyles = makeStyles((th) => ({
-  header: { gap: th.spacing.xs },
-  section: { gap: th.spacing.sm },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  side: { width: 64, alignItems: "flex-end" },
+  title: { fontSize: 16, lineHeight: 22, fontWeight: "700", letterSpacing: 0.5, color: th.colors.text },
+  progress: {
+    minWidth: 44,
+    height: 36,
+    paddingHorizontal: th.spacing.md,
+    borderRadius: th.radius.full,
+    borderWidth: 1,
+    borderColor: th.colors.border,
+    backgroundColor: th.colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bold: { fontWeight: "700" },
+  allDone: {
+    gap: th.spacing.xs,
+    padding: th.spacing.lg,
+    borderRadius: th.radius.lg,
+    borderWidth: 1,
+    borderColor: th.colors.border,
+    backgroundColor: th.colors.surfaceRaised,
+  },
 }));

@@ -11,13 +11,23 @@ import { createHabitHistoryQueries, createHabitRepo } from "../../../entities/ha
 import { createSettingsRepo } from "../../../entities/settings";
 import { createTaskRepo } from "../../../entities/task";
 import { mapSubscribable, useObservable } from "../../../shared/lib";
+import { ribbonDays, type RibbonDay } from "./ribbon";
 import { useToday } from "./useToday";
 import { buildTodayView, type TodayView } from "./view";
 
-export type TodayData =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; today: LocalDate; view: TodayView };
+export interface TodayReady {
+  status: "ready";
+  /** Текущий локальный день */
+  today: LocalDate;
+  /** Показанный день: сегодня или выбранный в ленте */
+  date: LocalDate;
+  /** Можно ли менять отметки за показанный день (сегодня и вчера, FR-HAB-06) */
+  editable: boolean;
+  ribbon: RibbonDay[];
+  view: TodayView;
+}
+
+export type TodayData = { status: "loading" } | { status: "error"; message: string } | TodayReady;
 
 // Колонки, изменение которых должно перерисовать экран. Без них
 // WatermelonDB сообщает только о появлении и исчезновении строк.
@@ -28,7 +38,11 @@ const CHECK_COLUMNS = ["date", "kind"];
 const TASK_COLUMNS = ["title", "status", "day_part", "position"];
 const SETTINGS_COLUMNS = ["timezone", "day_start"];
 
-export function useTodayData(db: Database = getDatabase()): TodayData {
+/**
+ * selected — день, выбранный в ленте; null — сегодня. Выбор старше ленты
+ * (после смены дня) сбрасывается на сегодня.
+ */
+export function useTodayData(selected: LocalDate | null, db: Database = getDatabase()): TodayData {
   const repos = useMemo(
     () => ({
       settings: createSettingsRepo(db),
@@ -55,6 +69,8 @@ export function useTodayData(db: Database = getDatabase()): TodayData {
     [repos],
   );
   const today = useToday(settings ?? null);
+  const ribbon = useMemo(() => (today === null ? null : ribbonDays(today, HabitEngine)), [today]);
+  const date = selected !== null && ribbon?.some((d) => d.date === selected) ? selected : today;
 
   const habits = useObservable(
     () =>
@@ -95,9 +111,9 @@ export function useTodayData(db: Database = getDatabase()): TodayData {
   );
   const tasks = useObservable(
     () =>
-      today === null
+      date === null
         ? null
-        : mapSubscribable(repos.tasks.queryPlannedOn(today).observeWithColumns(TASK_COLUMNS), (rows) =>
+        : mapSubscribable(repos.tasks.queryPlannedOn(date).observeWithColumns(TASK_COLUMNS), (rows) =>
             rows.map((t) => ({
               id: t.id,
               title: t.title,
@@ -107,19 +123,20 @@ export function useTodayData(db: Database = getDatabase()): TodayData {
               position: t.position,
             })),
           ),
-    [repos, today],
+    [repos, date],
   );
 
   return useMemo((): TodayData => {
-    if (today === null || !habits || !schedules || !pauses || !checks || !tasks) {
+    if (today === null || date === null || !ribbon || !habits || !schedules || !pauses || !checks || !tasks) {
       return { status: "loading" };
     }
     try {
-      const view = buildTodayView({ habits, schedules, pauses, checks, tasks }, today, HabitEngine.todayPlan);
-      return { status: "ready", today, view };
+      const view = buildTodayView({ habits, schedules, pauses, checks, tasks }, date, HabitEngine.todayPlan);
+      const editable = HabitEngine.canCheck(date, today);
+      return { status: "ready", today, date, editable, ribbon, view };
     } catch (err: unknown) {
       if (err instanceof EngineError) return { status: "error", message: err.message };
       throw err;
     }
-  }, [today, habits, schedules, pauses, checks, tasks]);
+  }, [today, date, ribbon, habits, schedules, pauses, checks, tasks]);
 }

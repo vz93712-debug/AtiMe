@@ -21,6 +21,15 @@ jest.mock("atime-core-native", () => {
   return {
     ...generated,
     localDate: jest.fn(() => "2026-12-05"),
+    weekStart: jest.fn((date: string) => {
+      const ms = Date.parse(`${date}T00:00:00Z`);
+      const weekday = (new Date(ms).getUTCDay() + 6) % 7;
+      return new Date(ms - weekday * 86_400_000).toISOString().slice(0, 10);
+    }),
+    addDays: jest.fn((date: string, days: number) =>
+      new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10),
+    ),
+    canCheck: jest.fn((date: string, today: string) => date === today || date === "2026-12-04"),
     todayPlan: jest.fn((habits: MockHabit[], tasks: MockTask[], today: string) => ({
       habits: habits.map((h) => ({
         id: h.id,
@@ -63,8 +72,8 @@ async function setup() {
     TODAY,
   );
   const hook = await renderHook(() => {
-    const data = useTodayData(db);
-    const actions = useTodayActions(data.status === "ready" ? data.today : null, db);
+    const data = useTodayData(null, db);
+    const actions = useTodayActions(data.status === "ready" && data.editable ? data.date : null, db);
     return { data, actions };
   });
   await waitFor(() => expect(hook.result.current.data.status).toBe("ready"));
@@ -73,8 +82,8 @@ async function setup() {
 
 function firstHabit(data: ReturnType<typeof useTodayData>) {
   if (data.status !== "ready") throw new Error(`not ready: ${data.status}`);
-  const item = data.view.sections[0]?.items[0];
-  if (item?.kind !== "habit") throw new Error("no habit");
+  const item = data.view.sections[0]?.habits[0];
+  if (!item) throw new Error("no habit");
   return item;
 }
 
@@ -113,11 +122,37 @@ test("быстрая задача уходит в инбокс, задача н�
     expect(data.status === "ready" && data.view.total).toBe(2);
   });
   const data = hook.result.current.data;
-  const task = data.status === "ready" ? data.view.sections.flatMap((s) => s.items).find((i) => i.kind === "task") : undefined;
-  if (task?.kind !== "task") throw new Error("no task");
+  const task = data.status === "ready" ? data.view.sections.flatMap((s) => s.tasks)[0] : undefined;
+  if (!task) throw new Error("no task");
   await act(() => hook.result.current.actions.toggleTask(task));
   await waitFor(() => {
     const next = hook.result.current.data;
     expect(next.status === "ready" && next.view.done).toBe(1);
   });
+});
+
+test("вчера можно отметить, позавчера — только просмотр (FR-HAB-06)", async () => {
+  const { db, habit } = await setup();
+  const hook = await renderHook(
+    ({ selected }: { selected: string | null }) => {
+      const data = useTodayData(selected, db);
+      const actions = useTodayActions(data.status === "ready" && data.editable ? data.date : null, db);
+      return { data, actions };
+    },
+    { initialProps: { selected: "2026-12-04" as string | null } },
+  );
+  await waitFor(() => expect(hook.result.current.data).toMatchObject({ date: "2026-12-04", editable: true }));
+  await act(() => hook.result.current.actions.checkHabit(firstHabit(hook.result.current.data), "tap"));
+  const checks = await db.get("habit_checks").query().fetch();
+  expect(checks.map((c) => (c as unknown as { date: string; habitId: string }).date)).toEqual(["2026-12-04"]);
+
+  await hook.rerender({ selected: "2026-12-03" });
+  await waitFor(() => expect(hook.result.current.data).toMatchObject({ date: "2026-12-03", editable: false }));
+  await act(() => hook.result.current.actions.checkHabit(firstHabit(hook.result.current.data), "tap"));
+  expect(await db.get("habit_checks").query().fetchCount()).toBe(1);
+  expect(habit.id).toBeTruthy();
+
+  // Дата вне ленты (например, после смены дня) — показывается сегодня
+  await hook.rerender({ selected: "2026-11-01" });
+  await waitFor(() => expect(hook.result.current.data).toMatchObject({ date: TODAY, editable: true }));
 });
