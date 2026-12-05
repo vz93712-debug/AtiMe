@@ -1,0 +1,9 @@
+# Стандартные правила gitleaks плюс то, что важно для Atime.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "google-oauth-client-id"
+description = "Google OAuth client ID в коде (FE-9: только из env)"
+regex = '''[0-9]{6,}-[0-9a-z]{20,}\.apps\.googleusercontent\.com'''
+keywords = ["apps.googleusercontent.com"]
