@@ -1,0 +1,20 @@
+[package]
+name = "atime-core-ffi"
+version = "0.0.0"
+description = "Привязки UniFFI к atime-core для React Native (ADR-004, спайк R4)"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "atime_core_ffi"
+# staticlib/cdylib — для Android и iOS, rlib — для тестов на хосте.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+atime-core = { path = ".." }
+uniffi = "=0.31"
+
+[lints]
+workspace = true

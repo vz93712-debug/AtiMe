@@ -9,7 +9,8 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "engine:android": "npm --prefix modules/atime-core-native run ubrn:android"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -19,6 +20,7 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
+    "atime-core-native": "file:./modules/atime-core-native",
     "expo": "~58.1.0",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",

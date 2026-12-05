@@ -13,6 +13,14 @@ license.workspace = true
 crate-type = ["rlib"]
 
 [dependencies]
+# База часовых поясов вшита в библиотеку: клиент и сервер считают даты
+# по одной версии tzdb, а не по той, что лежит в ОС (R-TIME-2, ADR-004).
+jiff = { version = "1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+proptest = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
