@@ -33,7 +33,7 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
   const [form, setForm] = useState<HabitForm>(data.initial);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { scrollRef, remember, show, onContentSizeChange } = useScrollToField();
+  const { scrollRef, scrollProps, remember, show } = useScrollToField();
   // Идентичность из первого шага уже выбрана; поле нужно, только если их несколько
   const askIdentity = data.initial.identityId === null;
   const missing = submitted ? missingFields(form) : [];
@@ -67,7 +67,7 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
         ref={scrollRef}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={onContentSizeChange}
+        {...scrollProps}
       >
         <StepHeader step={step} total={total} />
         <View style={styles.intro}>
@@ -84,7 +84,7 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
           </AppText>
         </View>
 
-        <FormSection title={t.anchorLabel}>
+        <FormSection title={t.anchorLabel} onLayoutY={(y) => remember("anchor", y)}>
           <TextField
             hideLabel
             label={t.anchorLabel}
