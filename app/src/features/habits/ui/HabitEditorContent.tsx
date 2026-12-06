@@ -32,7 +32,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
   const [form, setForm] = useState<HabitForm>(data.initial);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { scrollRef, remember, show } = useScrollToField();
+  const { scrollRef, remember, show, onContentSizeChange } = useScrollToField();
   const missing = submitted ? missingFields(form) : [];
   const error = (field: HabitFormField) => (missing.includes(field) ? t.errors[field] : undefined);
   const change = (patch: Partial<HabitForm>) => setForm((prev) => ({ ...prev, ...patch }));
@@ -58,7 +58,12 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior="padding">
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={onContentSizeChange}
+      >
         <FormSection title={t.action.label} onLayoutY={(y) => remember("action", y)}>
           <TextField
             size="large"

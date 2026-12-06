@@ -33,7 +33,7 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
   const [form, setForm] = useState<HabitForm>(data.initial);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { scrollRef, remember, show } = useScrollToField();
+  const { scrollRef, remember, show, onContentSizeChange } = useScrollToField();
   // Идентичность из первого шага уже выбрана; поле нужно, только если их несколько
   const askIdentity = data.initial.identityId === null;
   const missing = submitted ? missingFields(form) : [];
@@ -63,7 +63,12 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior="padding">
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={onContentSizeChange}
+      >
         <StepHeader step={step} total={total} />
         <View style={styles.intro}>
           <AppText variant="title">{t.title}</AppText>
