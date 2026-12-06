@@ -17,8 +17,8 @@ import { toSchedule, type HabitForm } from "./form";
 const t = ru.habitEditor;
 
 export interface HabitEditorActions {
-  /** habitId = null — создать. true — сохранено. */
-  save(habitId: string | null, form: HabitForm): Promise<boolean>;
+  /** habitId = null — создать. true — сохранено. silent — без тоста об успехе (онбординг). */
+  save(habitId: string | null, form: HabitForm, options?: { silent?: boolean }): Promise<boolean>;
   /** id новой идентичности; null — не создана. */
   addIdentity(title: string): Promise<string | null>;
   pause(habitId: string): Promise<void>;
@@ -60,7 +60,7 @@ export function useHabitEditorActions(db: Database = getDatabase()): HabitEditor
     }
 
     return {
-      async save(habitId, form) {
+      async save(habitId, form, options = {}) {
         const { identityId, dayPart } = form;
         if (identityId === null || dayPart === null) return false;
         const fields = { identityId, dayPart, action: form.action, miniAction: form.miniAction, anchor: form.anchor };
@@ -72,7 +72,7 @@ export function useHabitEditorActions(db: Database = getDatabase()): HabitEditor
             await habits.edit(habitId, fields, toSchedule(form), today);
           }
         });
-        if (ok) showToast({ message: habitId === null ? t.created : t.saved });
+        if (ok && options.silent !== true) showToast({ message: habitId === null ? t.created : t.saved });
         return ok;
       },
       async addIdentity(title) {

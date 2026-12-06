@@ -1,6 +1,9 @@
-// Стартовый адрес ведёт на «Сегодня». Онбординг (R8) встанет перед ним.
+// Старт: пока нет ни одной привычки — онбординг (FR-ONB-01), иначе «Сегодня».
 import { Redirect } from "expo-router";
 
+import { useStartRoute } from "../features/onboarding";
+
 export default function Index() {
-  return <Redirect href="/today" />;
+  const route = useStartRoute();
+  return route === null ? null : <Redirect href={route} />;
 }

@@ -35,7 +35,12 @@ npm run lint            # ESLint с правилами FE-1…FE-9
 npm test                # Jest
 ```
 
-Приложение открывается на экране «Сегодня» (`/today`). Кнопка «+» в его шапке
+При первом запуске, пока не создано ни одной привычки, приложение ведёт через
+онбординг: идентичность (`/onboarding/identity`), первая привычка по формуле
+«После… я…» (`/onboarding/habit`) и вопрос о напоминаниях
+(`/onboarding/reminders`, отказ не мешает). Дальше оно открывается на экране
+«Сегодня» (`/today`). Чтобы пройти онбординг заново на эмуляторе, очистите данные
+приложения: `adb shell pm clear com.pofigizttt.atime`. Кнопка «+» в шапке «Сегодня»
 открывает редактор новой привычки (`/habit/edit`); правка существующей —
 `/habit/edit?id=<id>`, до экрана деталей привычки на неё ведут ссылки на
 `atime://dev/db`. Служебные экраны: `atime://dev/engine` (движок), `atime://dev/db`
@@ -150,7 +155,8 @@ cd contracts && npx @redocly/cli lint openapi.yaml
 ```text
 app/src/
   app/          маршруты expo-router, тонкие (≤ 80 строк)
-  features/     сценарии и экраны: today («Сегодня»), habits (редактор привычки) и dev-экраны
+  features/     сценарии и экраны: today («Сегодня»), habits (редактор привычки),
+                onboarding (первый запуск) и dev-экраны
   entities/     модели WatermelonDB и репозитории: identity, habit, check, task, review, settings
   core/         фасад движка, схема и миграции БД (core/db), UUIDv7, часы
   shared/       тема (theme/), компоненты (ui/), строки (i18n/ru.ts), хуки (lib/)

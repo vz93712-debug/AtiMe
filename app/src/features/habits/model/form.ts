@@ -99,3 +99,10 @@ export function toggleDay(days: readonly number[], day: number): number[] {
 export function stepCount(count: number, delta: number): number {
   return Math.min(WEEKLY_COUNT_MAX, Math.max(WEEKLY_COUNT_MIN, count + delta));
 }
+
+/** Части фразы «После … я …» для живой формулы (FR-ONB-02); пустая часть — null. */
+export function formulaParts(form: HabitForm): { anchor: string | null; action: string | null } {
+  const anchor = form.anchor.trim();
+  const action = form.action.trim();
+  return { anchor: anchor === "" ? null : anchor, action: action === "" ? null : action };
+}

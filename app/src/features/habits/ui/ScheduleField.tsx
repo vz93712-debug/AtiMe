@@ -20,13 +20,15 @@ type Value = Pick<HabitForm, "scheduleKind" | "days" | "count">;
 type Props = {
   value: Value;
   onChange: (patch: Partial<Value>) => void;
+  /** Не выбраны дни недели: их чипы с красным контуром. */
+  invalid?: boolean;
 };
 
 const dayKey = (day: number) => String(day) as keyof typeof ru.weekdays;
 const countKey = (count: number) => String(count) as keyof typeof t.count;
 
 /** FR-HAB-03: каждый день, выбранные дни недели или N раз в неделю. */
-export function ScheduleField({ value, onChange }: Props) {
+export function ScheduleField({ value, onChange, invalid = false }: Props) {
   const styles = useStyles();
   return (
     <View style={styles.root}>
@@ -53,6 +55,7 @@ export function ScheduleField({ value, onChange }: Props) {
               label={ru.weekdaysShort[dayKey(day)]}
               accessibilityLabel={ru.weekdays[dayKey(day)]}
               selected={value.days.includes(day)}
+              invalid={invalid}
               onPress={() => onChange({ days: toggleDay(value.days, day) })}
               testID={`day-${day}`}
             />
