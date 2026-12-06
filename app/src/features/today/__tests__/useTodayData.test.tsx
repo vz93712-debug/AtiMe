@@ -3,7 +3,7 @@
 // подменён простым правилом «назначено всё, отметка — за сегодня».
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
-import { createTestClock, createTestDatabase } from "../../../entities/database/testDb";
+import { acceptSchedule, createTestClock, createTestDatabase } from "../../../entities/database/testDb";
 import { createHabitRepo } from "../../../entities/habit";
 import { createIdentityRepo } from "../../../entities/identity";
 import { createTaskRepo } from "../../../entities/task";
@@ -60,7 +60,7 @@ async function setup() {
   const clock = createTestClock();
   const db = createTestDatabase(clock);
   const identity = await createIdentityRepo(db, clock).create("Я бегаю");
-  const habit = await createHabitRepo(db, clock).create(
+  const habit = await createHabitRepo(db, clock, acceptSchedule).create(
     {
       identityId: identity.id,
       action: "Пробежка",

@@ -29,16 +29,18 @@ export function QuickAddTask({ onAdd }: Props) {
 
   return (
     <View style={styles.row}>
-      <TextField
-        label={t.label}
-        placeholder={t.placeholder}
-        value={title}
-        onChangeText={setTitle}
-        onSubmitEditing={() => void submit()}
-        maxLength={TITLE_MAX}
-        returnKeyType="done"
-        testID="quick-add-input"
-      />
+      <View style={styles.field}>
+        <TextField
+          label={t.label}
+          placeholder={t.placeholder}
+          value={title}
+          onChangeText={setTitle}
+          onSubmitEditing={() => void submit()}
+          maxLength={TITLE_MAX}
+          returnKeyType="done"
+          testID="quick-add-input"
+        />
+      </View>
       {/* Кнопка появляется с текстом: неактивная кнопка в тёмной теме читалась плохо */}
       {empty ? null : <Button label={t.submit} onPress={() => void submit()} loading={busy} variant="secondary" />}
     </View>
@@ -47,4 +49,5 @@ export function QuickAddTask({ onAdd }: Props) {
 
 const useStyles = makeStyles((th) => ({
   row: { flexDirection: "row", alignItems: "flex-end", gap: th.spacing.sm },
+  field: { flex: 1 },
 }));

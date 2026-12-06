@@ -45,3 +45,9 @@ export function createTestDatabase(clock: Clock = createTestClock()): Database {
   });
   return createDatabase(adapter);
 }
+
+/**
+ * Замена движка в тестах репозиториев: расписание принимается как есть.
+ * Сами правила расписаний проверяют тесты движка (core/, FR-HAB-03).
+ */
+export const acceptSchedule = <T>(schedule: T): T => schedule;

@@ -1,4 +1,4 @@
-import { createTestClock, createTestDatabase } from "../database/testDb";
+import { acceptSchedule, createTestClock, createTestDatabase } from "../database/testDb";
 import { createHabitRepo } from "../habit";
 import { createIdentityRepo } from "../identity";
 
@@ -51,7 +51,7 @@ describe("identity repo", () => {
   test("remove: мягкое удаление вместе с привычками (R-DEL-1)", async () => {
     const { db, clock, repo } = setup();
     const identity = await repo.create("Я бегаю");
-    const habits = createHabitRepo(db, clock);
+    const habits = createHabitRepo(db, clock, acceptSchedule);
     await habits.create(
       {
         identityId: identity.id,

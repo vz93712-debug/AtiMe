@@ -20,6 +20,11 @@ import {
 import type { Identity } from "../identity/model";
 import { Habit, HabitPause, HabitSchedule } from "./model";
 import { createPauseOps } from "./pauses";
+import {
+  createScheduleOps,
+  engineScheduleValidator,
+  type ScheduleValidator,
+} from "./schedules";
 
 const TEXT_MAX = 80;
 
@@ -37,9 +42,36 @@ export type HabitPatch = Partial<
   Pick<NewHabit, "identityId" | "action" | "miniAction" | "anchor" | "dayPart">
 >;
 
-export function createHabitRepo(db: Database, clock: Clock = systemClock) {
+type CleanPatch = HabitPatch;
+
+function cleanPatch(patch: HabitPatch): CleanPatch {
+  return {
+    identityId: patch.identityId,
+    action:
+      patch.action === undefined
+        ? undefined
+        : requireText("action", patch.action, 1, TEXT_MAX),
+    miniAction:
+      patch.miniAction === undefined
+        ? undefined
+        : requireText("mini_action", patch.miniAction, 1, TEXT_MAX),
+    anchor:
+      patch.anchor === undefined
+        ? undefined
+        : optionalText("anchor", patch.anchor, TEXT_MAX),
+    dayPart:
+      patch.dayPart === undefined
+        ? undefined
+        : requireOneOf("day_part", patch.dayPart, DAY_PARTS),
+  };
+}
+
+export function createHabitRepo(
+  db: Database,
+  clock: Clock = systemClock,
+  validateSchedule: ScheduleValidator = engineScheduleValidator,
+) {
   const habits = db.get<Habit>(Habit.table);
-  const schedules = db.get<HabitSchedule>(HabitSchedule.table);
   const notDeleted = Q.where("deleted_at", null);
 
   async function find(id: string): Promise<Habit> {
@@ -70,15 +102,27 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
     return (last?.position ?? -1) + 1;
   }
 
-  function schedulesOf(habitId: string): Query<HabitSchedule> {
-    return schedules.query(
-      Q.where("habit_id", habitId),
-      notDeleted,
-      Q.sortBy("from_date", Q.asc),
-    );
+  /** Вызывается внутри db.write: правит поля уже проверенным патчем. */
+  async function applyPatch(id: string, patch: CleanPatch): Promise<void> {
+    const habit = await find(id);
+    if (patch.identityId !== undefined) await ensureIdentity(patch.identityId);
+    const { dayPart } = patch;
+    const position =
+      dayPart !== undefined && dayPart !== habit.dayPart
+        ? await nextPosition(dayPart)
+        : undefined;
+    await habit.update((r) => {
+      if (patch.identityId !== undefined) r.identityId = patch.identityId;
+      if (patch.action !== undefined) r.action = patch.action;
+      if (patch.miniAction !== undefined) r.miniAction = patch.miniAction;
+      if (patch.anchor !== undefined) r.anchor = patch.anchor;
+      if (dayPart !== undefined) r.dayPart = dayPart;
+      if (position !== undefined) r.position = position;
+    });
   }
 
   const pauses = createPauseOps(db, clock, find);
+  const schedules = createScheduleOps(db, validateSchedule);
 
   return {
     find,
@@ -93,6 +137,11 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
       );
     },
 
+    /** Одна живая привычка как реактивный запрос: пустой, если её удалили. */
+    queryById(id: string): Query<Habit> {
+      return habits.query(Q.where("id", id), notDeleted);
+    },
+
     queryByIdentity(identityId: string): Query<Habit> {
       return habits.query(
         notDeleted,
@@ -102,7 +151,7 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
     },
 
     /** История расписаний по возрастанию from_date (вход движка, R-SCH-3). */
-    schedulesOf,
+    schedulesOf: schedules.schedulesOf,
     pausesOf: pauses.pausesOf,
     pause: pauses.pause,
     resume: pauses.resume,
@@ -125,6 +174,7 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
           `start_date ${startDate} позже сегодня ${today}`,
         );
       }
+      const schedule = schedules.canonical(input.schedule);
       return db.write(async () => {
         await ensureIdentity(input.identityId);
         const position = await nextPosition(dayPart);
@@ -139,51 +189,14 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
           r.archivedAt = null;
           r.deletedAt = null;
         });
-        const first = schedules.prepareCreate((r) => {
-          r.habitId = habit.id;
-          r.schedule = input.schedule;
-          r.fromDate = startDate;
-          r.deletedAt = null;
-        });
-        await db.batch(habit, first);
+        await db.batch(habit, schedules.prepareFirst(habit.id, schedule, startDate));
         return habit;
       });
     },
 
     async update(id: string, patch: HabitPatch): Promise<void> {
-      const action =
-        patch.action === undefined
-          ? undefined
-          : requireText("action", patch.action, 1, TEXT_MAX);
-      const miniAction =
-        patch.miniAction === undefined
-          ? undefined
-          : requireText("mini_action", patch.miniAction, 1, TEXT_MAX);
-      const anchor =
-        patch.anchor === undefined
-          ? undefined
-          : optionalText("anchor", patch.anchor, TEXT_MAX);
-      const dayPart =
-        patch.dayPart === undefined
-          ? undefined
-          : requireOneOf("day_part", patch.dayPart, DAY_PARTS);
-      await db.write(async () => {
-        const habit = await find(id);
-        if (patch.identityId !== undefined)
-          await ensureIdentity(patch.identityId);
-        const position =
-          dayPart !== undefined && dayPart !== habit.dayPart
-            ? await nextPosition(dayPart)
-            : undefined;
-        await habit.update((r) => {
-          if (patch.identityId !== undefined) r.identityId = patch.identityId;
-          if (action !== undefined) r.action = action;
-          if (miniAction !== undefined) r.miniAction = miniAction;
-          if (anchor !== undefined) r.anchor = anchor;
-          if (dayPart !== undefined) r.dayPart = dayPart;
-          if (position !== undefined) r.position = position;
-        });
-      });
+      const clean = cleanPatch(patch);
+      await db.write(() => applyPatch(id, clean));
     },
 
     /**
@@ -196,27 +209,26 @@ export function createHabitRepo(db: Database, clock: Clock = systemClock) {
       today: LocalDate,
     ): Promise<void> {
       const from = requireDate("today", today);
+      const canonical = schedules.canonical(schedule);
       await db.write(async () => {
         await find(id);
-        const [sameDay] = await schedules
-          .query(
-            Q.where("habit_id", id),
-            Q.where("from_date", from),
-            notDeleted,
-          )
-          .fetch();
-        if (sameDay) {
-          await sameDay.update((r) => {
-            r.schedule = schedule;
-          });
-          return;
-        }
-        await schedules.create((r) => {
-          r.habitId = id;
-          r.schedule = schedule;
-          r.fromDate = from;
-          r.deletedAt = null;
-        });
+        await schedules.apply(id, canonical, from, clock.nowMs());
+      });
+    },
+
+    /** Сохранение редактора: поля и расписание одной транзакцией (FE-5). */
+    async edit(
+      id: string,
+      patch: HabitPatch,
+      schedule: Schedule,
+      today: LocalDate,
+    ): Promise<void> {
+      const clean = cleanPatch(patch);
+      const from = requireDate("today", today);
+      const canonical = schedules.canonical(schedule);
+      await db.write(async () => {
+        await applyPatch(id, clean);
+        await schedules.apply(id, canonical, from, clock.nowMs());
       });
     },
 

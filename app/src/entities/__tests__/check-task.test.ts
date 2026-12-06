@@ -1,5 +1,5 @@
 import { createCheckRepo } from "../check";
-import { createTestClock, createTestDatabase } from "../database/testDb";
+import { acceptSchedule, createTestClock, createTestDatabase } from "../database/testDb";
 import { createHabitRepo } from "../habit";
 import { createIdentityRepo } from "../identity";
 import { createTaskRepo } from "../task";
@@ -8,7 +8,7 @@ async function withHabit() {
   const clock = createTestClock();
   const db = createTestDatabase(clock);
   const identity = await createIdentityRepo(db, clock).create("Я читаю");
-  const habit = await createHabitRepo(db, clock).create(
+  const habit = await createHabitRepo(db, clock, acceptSchedule).create(
     {
       identityId: identity.id,
       action: "читать 20 минут",

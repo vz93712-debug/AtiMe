@@ -53,21 +53,29 @@ function actions(): jest.Mocked<TodayActions> {
 
 async function show(v: TodayView, over: Partial<TodayReady> = {}, acts = actions()) {
   const onSelectDate = jest.fn();
+  const onAddHabit = jest.fn();
   await render(
     <ThemeProvider preference="dark">
       <TodayContent
         data={{ today: TODAY, date: TODAY, editable: true, ribbon, view: v, ...over }}
         actions={acts}
         onSelectDate={onSelectDate}
+        onAddHabit={onAddHabit}
       />
     </ThemeProvider>,
   );
-  return { acts, onSelectDate };
+  return { acts, onSelectDate, onAddHabit };
 }
 
 test("дата в заголовке — по-русски без вычислений", () => {
   expect(dateTitle("2026-12-05")).toBe("5 декабря");
   expect(dateTitle("2027-01-31")).toBe("31 января");
+});
+
+test("кнопка «+» в шапке открывает новую привычку", async () => {
+  const { onAddHabit } = await show(view({}));
+  await fireEvent.press(screen.getByRole("button", { name: "Новая привычка" }));
+  expect(onAddHabit).toHaveBeenCalledTimes(1);
 });
 
 test("пустой день: четыре блока с пустыми местами и поле задачи", async () => {

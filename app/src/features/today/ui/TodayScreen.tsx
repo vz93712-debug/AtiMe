@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 
 import type { LocalDate } from "../../../core/domain";
@@ -9,6 +10,7 @@ import { TodayContent } from "./TodayContent";
 
 /** Вкладка «Сегодня» (FR-TOD-01): данные из БД, правила — движок. */
 export function TodayScreen() {
+  const router = useRouter();
   const [selected, setSelected] = useState<LocalDate | null>(null);
   const data = useTodayData(selected);
   const actions = useTodayActions(data.status === "ready" && data.editable ? data.date : null);
@@ -19,7 +21,12 @@ export function TodayScreen() {
       ) : data.status === "error" ? (
         <EmptyState title={ru.today.error} body={data.message} testID="today-error" />
       ) : (
-        <TodayContent data={data} actions={actions} onSelectDate={setSelected} />
+        <TodayContent
+          data={data}
+          actions={actions}
+          onSelectDate={setSelected}
+          onAddHabit={() => router.push("/habit/edit")}
+        />
       )}
     </Screen>
   );
