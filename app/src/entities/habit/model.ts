@@ -20,8 +20,8 @@ export class Habit extends Model {
   @field("deleted_at") deletedAt!: number | null;
 }
 
-// Форма проверяется типами; правила — HabitEngine.validateSchedule
-// перед записью (подключается вместе с формой привычки в R8).
+// Форма проверяется типами; правила — HabitEngine.validateSchedule перед
+// записью в репозитории (schedules.ts), в БД лежит каноническая форма.
 const asSchedule = (raw: unknown): Schedule => raw as Schedule;
 
 /** Запись истории расписаний (R-SCH-3): действует с fromDate до следующей. */

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
+import { format } from "../../../shared/i18n/format";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
 import { AppText, Button, Card, Screen, showToast } from "../../../shared/ui";
@@ -81,6 +82,15 @@ export function DbCheckScreen() {
           </Card>
           <Button label={t.seed} onPress={() => void seed()} variant="secondary" />
           <Button label={t.openToday} onPress={() => router.push("/today")} variant="ghost" />
+          {state.report.habits.length > 0 ? <AppText variant="heading">{t.habits}</AppText> : null}
+          {state.report.habits.map((h) => (
+            <Button
+              key={h.id}
+              label={format(t.editHabit, { action: h.action })}
+              onPress={() => router.push({ pathname: "/habit/edit", params: { id: h.id } })}
+              variant="ghost"
+            />
+          ))}
         </>
       )}
     </Screen>

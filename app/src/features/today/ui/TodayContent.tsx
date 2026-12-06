@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import type { LocalDate } from "../../../core/domain";
 import { format } from "../../../shared/i18n/format";
@@ -18,10 +18,12 @@ type Props = {
   data: Omit<TodayReady, "status">;
   actions: TodayActions;
   onSelectDate: (date: LocalDate) => void;
+  /** Открыть редактор новой привычки. С вкладками кнопка переедет в панель вкладок. */
+  onAddHabit: () => void;
 };
 
 /** Экран дня в раскладке v1: шапка, лента дат, блоки частей дня, быстрая задача. */
-export function TodayContent({ data, actions, onSelectDate }: Props) {
+export function TodayContent({ data, actions, onSelectDate, onAddHabit }: Props) {
   const styles = useStyles();
   const { view } = data;
   const allDone = view.total > 0 && view.done === view.total;
@@ -29,7 +31,17 @@ export function TodayContent({ data, actions, onSelectDate }: Props) {
   return (
     <>
       <View style={styles.header}>
-        <View style={styles.side} />
+        <View style={[styles.side, styles.start]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.addHabit}
+            onPress={onAddHabit}
+            style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+            testID="today-add-habit"
+          >
+            <AppText style={styles.addGlyph}>{t.addHabitIcon}</AppText>
+          </Pressable>
+        </View>
         <AppText accessibilityRole="header" style={styles.title}>
           {data.date === data.today ? t.title : dateTitle(data.date)}
         </AppText>
@@ -80,6 +92,19 @@ export function TodayContent({ data, actions, onSelectDate }: Props) {
 const useStyles = makeStyles((th) => ({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   side: { width: 64, alignItems: "flex-end" },
+  start: { alignItems: "flex-start" },
+  add: {
+    width: th.minTouchTarget,
+    height: th.minTouchTarget,
+    borderRadius: th.radius.full,
+    borderWidth: 1,
+    borderColor: th.colors.border,
+    backgroundColor: th.colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pressed: { opacity: 0.85 },
+  addGlyph: { fontSize: 24, lineHeight: 28, fontWeight: "500", color: th.colors.accent },
   title: { fontSize: 16, lineHeight: 22, fontWeight: "700", letterSpacing: 0.5, color: th.colors.text },
   progress: {
     minWidth: 44,

@@ -4,6 +4,7 @@ module.exports = {
       displayName: "app",
       preset: "jest-expo",
       roots: ["<rootDir>/src"],
+      setupFiles: ["<rootDir>/jest.setup-engine.js"],
     },
     {
       displayName: "tooling",

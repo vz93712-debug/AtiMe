@@ -30,6 +30,16 @@ export type Schedule =
   | { kind: "weekdays"; days: number[] }
   | { kind: "weekly_count"; count: number };
 
+/** ISO-дни недели: 1 — понедельник, 7 — воскресенье. */
+export const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+/**
+ * Границы «N раз в неделю» для элементов ввода. Само правило проверяет
+ * движок (validate_schedule в atime-core), здесь только пределы кнопок.
+ */
+export const WEEKLY_COUNT_MIN = 1;
+export const WEEKLY_COUNT_MAX = 6;
+
 /** Время начала частей дня, HH:MM. */
 export type PartTimes = { morning: string; afternoon: string; evening: string };
 

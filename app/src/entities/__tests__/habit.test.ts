@@ -1,10 +1,12 @@
 import type { Database } from "@nozbe/watermelondb";
 
 import {
+  acceptSchedule,
   createTestClock,
   createTestDatabase,
   type TestClock,
 } from "../database/testDb";
+import type { Schedule } from "../../core/domain";
 import { createHabitRepo, type HabitRepo, type NewHabit } from "../habit";
 import { createIdentityRepo } from "../identity";
 
@@ -18,7 +20,7 @@ let base: NewHabit;
 beforeEach(async () => {
   clock = createTestClock();
   db = createTestDatabase(clock);
-  repo = createHabitRepo(db, clock);
+  repo = createHabitRepo(db, clock, acceptSchedule);
   const identity = await createIdentityRepo(db, clock).create("Я бегаю");
   base = {
     identityId: identity.id,
@@ -97,6 +99,51 @@ describe("habit repo: история расписаний (R-SCH-3)", () => {
       ["2026-12-01", { kind: "weekdays", days: [1, 3, 5] }],
       ["2026-12-07", { kind: "weekly_count", count: 3 }],
     ]);
+  });
+
+  test("то же расписание не пишется, возврат к прежнему в тот же день убирает запись", async () => {
+    const habit = await repo.create(base, TODAY);
+    await repo.changeSchedule(habit.id, { kind: "weekdays", days: [1, 3, 5] }, "2026-12-07");
+    expect(await repo.schedulesOf(habit.id).fetchCount()).toBe(1);
+    await repo.changeSchedule(habit.id, { kind: "daily" }, "2026-12-07");
+    await repo.changeSchedule(habit.id, { kind: "weekdays", days: [1, 3, 5] }, "2026-12-07");
+    const history = await repo.schedulesOf(habit.id).fetch();
+    expect(history.map((s) => s.fromDate)).toEqual(["2026-12-01"]);
+  });
+
+  test("пишется каноническая форма от движка, отказ движка — invalid_schedule", async () => {
+    const canonical: Schedule = { kind: "weekdays", days: [1, 3] };
+    const engine = jest.fn((s: Schedule): Schedule => {
+      if (s.kind === "weekly_count") throw new Error("count must be 1..=6");
+      return canonical;
+    });
+    const strict = createHabitRepo(db, clock, engine);
+    const habit = await strict.create({ ...base, schedule: { kind: "weekdays", days: [3, 1] } }, TODAY);
+    const [first] = await strict.schedulesOf(habit.id).fetch();
+    expect(first?.schedule).toEqual(canonical);
+    await expect(
+      strict.changeSchedule(habit.id, { kind: "weekly_count", count: 9 }, "2026-12-07"),
+    ).rejects.toMatchObject({ code: "invalid_schedule" });
+    await expect(
+      strict.create({ ...base, schedule: { kind: "weekly_count", count: 0 } }, TODAY),
+    ).rejects.toMatchObject({ code: "invalid_schedule" });
+    expect(await strict.schedulesOf(habit.id).fetchCount()).toBe(1);
+    expect(await strict.queryActive().fetchCount()).toBe(1);
+  });
+
+  test("edit меняет поля и расписание вместе; ошибка поля не пишет ничего", async () => {
+    const habit = await repo.create(base, TODAY);
+    await repo.edit(habit.id, { action: "бег 5 км", anchor: "" }, { kind: "daily" }, "2026-12-07");
+    expect(await repo.find(habit.id)).toMatchObject({ action: "бег 5 км", anchor: null });
+    const history = await repo.schedulesOf(habit.id).fetch();
+    expect(history.map((s) => [s.fromDate, s.schedule.kind])).toEqual([
+      ["2026-12-01", "weekdays"],
+      ["2026-12-07", "daily"],
+    ]);
+    await expect(
+      repo.edit(habit.id, { identityId: "нет" }, { kind: "weekly_count", count: 2 }, "2026-12-08"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    expect(await repo.schedulesOf(habit.id).fetchCount()).toBe(2);
   });
 });
 

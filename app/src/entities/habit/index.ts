@@ -6,3 +6,4 @@ export {
   type HabitRepo,
   type NewHabit,
 } from "./repo";
+export { engineScheduleValidator, type ScheduleValidator } from "./schedules";

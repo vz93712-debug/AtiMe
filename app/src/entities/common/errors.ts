@@ -5,6 +5,7 @@ export type RepoErrorCode =
   | "text_length"
   | "invalid_date"
   | "invalid_value"
+  | "invalid_schedule"
   | "start_in_future"
   | "too_many_identities"
   | "pause_open"
