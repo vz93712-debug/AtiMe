@@ -40,6 +40,11 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
   const error = (field: HabitFormField) => (missing.includes(field) ? e.errors[field] : undefined);
   const change = (patch: Partial<HabitForm>) => setForm((prev) => ({ ...prev, ...patch }));
   const parts = formulaParts(form);
+  // Якорь необязателен: без него фраза короче, а не с недописанным «После …»
+  const phrase =
+    parts.anchor === null && parts.action !== null
+      ? format(t.phraseNoAnchor, { action: parts.action })
+      : format(t.phrase, { anchor: parts.anchor ?? t.gap, action: parts.action ?? t.gap });
 
   const next = async () => {
     setSubmitted(true);
@@ -50,7 +55,8 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
     }
     if (busy) return;
     setBusy(true);
-    const ok = await actions.save(null, form);
+    // Без тоста: переход на шаг 3 и так показывает, что привычка создана, а тост закрыл бы кнопки
+    const ok = await actions.save(null, form, { silent: true });
     setBusy(false);
     if (ok) onDone();
   };
@@ -69,7 +75,7 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
             {t.formulaLabel}
           </AppText>
           <AppText variant="heading" accessibilityLiveRegion="polite" testID="habit-phrase">
-            {format(t.phrase, { anchor: parts.anchor ?? t.gap, action: parts.action ?? t.gap })}
+            {phrase}
           </AppText>
         </View>
 
@@ -114,11 +120,15 @@ export function FirstHabitContent({ data, actions, step, total, onDone }: Props)
         </FormSection>
 
         <FormSection title={e.dayPart.label} error={error("dayPart")} onLayoutY={(y) => remember("dayPart", y)}>
-          <DayPartField value={form.dayPart} onChange={(dayPart) => change({ dayPart })} />
+          <DayPartField
+            value={form.dayPart}
+            onChange={(dayPart) => change({ dayPart })}
+            invalid={error("dayPart") !== undefined}
+          />
         </FormSection>
 
         <FormSection title={e.schedule.label} error={error("days")} onLayoutY={(y) => remember("days", y)}>
-          <ScheduleField value={form} onChange={change} />
+          <ScheduleField value={form} onChange={change} invalid={error("days") !== undefined} />
         </FormSection>
 
         {askIdentity ? (

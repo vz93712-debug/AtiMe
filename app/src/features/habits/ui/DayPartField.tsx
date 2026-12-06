@@ -8,10 +8,12 @@ import { Chip } from "./Chip";
 type Props = {
   value: DayPart | null;
   onChange: (dayPart: DayPart) => void;
+  /** Часть дня не выбрана при сохранении: чипы с красным контуром, как поля с ошибкой. */
+  invalid?: boolean;
 };
 
 /** Часть дня привычки: утро, день, вечер или в любое время. */
-export function DayPartField({ value, onChange }: Props) {
+export function DayPartField({ value, onChange, invalid = false }: Props) {
   const styles = useStyles();
   return (
     <View style={styles.wrap}>
@@ -21,6 +23,7 @@ export function DayPartField({ value, onChange }: Props) {
           role="radio"
           label={ru.dayParts[part]}
           selected={value === part}
+          invalid={invalid}
           onPress={() => onChange(part)}
           testID={`day-part-${part}`}
         />

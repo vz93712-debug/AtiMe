@@ -6,6 +6,10 @@ import { ONBOARDING_STEPS } from "../../features/onboarding";
 
 export default function OnboardingHabit() {
   const router = useRouter();
-  // replace: после создания привычки назад к форме не вернуться и не создать вторую
-  return <FirstHabitScreen step={2} total={ONBOARDING_STEPS} onDone={() => router.replace("/onboarding/reminders")} />;
+  const next = () => {
+    // Шаги 1–2 уходят из истории: «назад» с шага 3 не вернёт к формам и не даст создать вторую привычку
+    if (router.canDismiss()) router.dismissAll();
+    router.replace("/onboarding/reminders");
+  };
+  return <FirstHabitScreen step={2} total={ONBOARDING_STEPS} onDone={next} />;
 }

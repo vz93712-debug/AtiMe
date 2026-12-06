@@ -7,7 +7,7 @@ import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library
 import { createTestClock, createTestDatabase } from "../../../entities/database/testDb";
 import { createHabitRepo } from "../../../entities/habit";
 import { createIdentityRepo } from "../../../entities/identity";
-import { ThemeProvider } from "../../../shared/theme";
+import { ThemeProvider, darkColors } from "../../../shared/theme";
 import { useToastStore } from "../../../shared/ui";
 import { useHabitEditorActions } from "../model/useHabitEditorActions";
 import { useHabitEditorData } from "../model/useHabitEditorData";
@@ -189,6 +189,7 @@ function FirstHarness({ db, onDone }: { db: Database; onDone: () => void }) {
 }
 
 test("онбординг: формула собирается вживую, привычка создаётся с идентичностью первого шага", async () => {
+  useToastStore.setState({ current: null });
   const { db, identity } = await setup();
   const onDone = jest.fn();
   await render(
@@ -202,16 +203,25 @@ test("онбординг: формула собирается вживую, пр
   // Идентичность одна и уже выбрана — поле выбора не нужно
   expect(screen.queryByRole("radio", { name: "Я много читаю" })).toBeNull();
 
-  await fireEvent.changeText(screen.getByTestId("habit-anchor"), "утреннего кофе");
+  // Якорь необязателен: без него фраза без «После …»
   await fireEvent.changeText(screen.getByTestId("habit-action"), "прочитаю страницу");
+  expect(screen.getByTestId("habit-phrase")).toHaveTextContent("Я прочитаю страницу", { exact: true });
+  await fireEvent.changeText(screen.getByTestId("habit-anchor"), "утреннего кофе");
   expect(screen.getByTestId("habit-phrase")).toHaveTextContent("После утреннего кофе я прочитаю страницу");
 
   await fireEvent.press(screen.getByTestId("onboarding-next"));
   expect(screen.getByText("Нужна двухминутная версия")).toBeOnTheScreen();
+  expect(screen.getByText("Выберите часть дня")).toBeOnTheScreen();
+  // Чипы невыбранной группы обведены цветом ошибки
+  expect(screen.getByTestId("day-part-morning")).toHaveStyle({ borderColor: darkColors.danger });
   await fireEvent.changeText(screen.getByTestId("habit-mini"), "открыть книгу");
   await fireEvent.press(screen.getByRole("radio", { name: "Утро" }));
+  expect(screen.getByTestId("day-part-morning")).not.toHaveStyle({ borderColor: darkColors.danger });
+  expect(screen.getByTestId("day-part-evening")).not.toHaveStyle({ borderColor: darkColors.danger });
   await fireEvent.press(screen.getByTestId("onboarding-next"));
   await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+  // Тоста нет: он закрыл бы кнопки шага 3
+  expect(toast()).toBeNull();
 
   const [habit] = await createHabitRepo(db).queryActive().fetch();
   expect(habit).toMatchObject({

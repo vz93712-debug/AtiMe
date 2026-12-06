@@ -103,11 +103,15 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
         </FormSection>
 
         <FormSection title={t.dayPart.label} error={error("dayPart")} onLayoutY={(y) => remember("dayPart", y)}>
-          <DayPartField value={form.dayPart} onChange={(dayPart) => change({ dayPart })} />
+          <DayPartField
+            value={form.dayPart}
+            onChange={(dayPart) => change({ dayPart })}
+            invalid={error("dayPart") !== undefined}
+          />
         </FormSection>
 
         <FormSection title={t.schedule.label} error={error("days")} onLayoutY={(y) => remember("days", y)}>
-          <ScheduleField value={form} onChange={change} />
+          <ScheduleField value={form} onChange={change} invalid={error("days") !== undefined} />
         </FormSection>
 
         <FormSection title={t.identity.label} error={error("identityId")} onLayoutY={(y) => remember("identityId", y)}>
