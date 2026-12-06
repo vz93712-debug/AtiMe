@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { useRef, useState } from "react";
+import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
 
 import { DAY_PARTS } from "../../../core/domain";
 import { ru } from "../../../shared/i18n/ru";
@@ -16,6 +16,7 @@ import { ScheduleField } from "./ScheduleField";
 
 const t = ru.habitEditor;
 const TEXT_MAX = 80;
+const SCROLL_MARGIN = 16;
 
 type Props = {
   data: Extract<HabitEditorData, { status: "ready" }>;
@@ -32,13 +33,26 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
   const [form, setForm] = useState<HabitForm>(data.initial);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+  // Где в форме стоит секция каждого обязательного поля (onLayout).
+  const positions = useRef<Partial<Record<HabitFormField, number>>>({});
+  const remember = (field: HabitFormField, y: number) => {
+    positions.current[field] = y;
+  };
   const missing = submitted ? missingFields(form) : [];
   const error = (field: HabitFormField) => (missing.includes(field) ? t.errors[field] : undefined);
   const change = (patch: Partial<HabitForm>) => setForm((prev) => ({ ...prev, ...patch }));
 
   const save = async () => {
     setSubmitted(true);
-    if (missingFields(form).length > 0 || busy) return;
+    const [first] = missingFields(form);
+    if (first !== undefined) {
+      // Первая ошибка может быть выше экрана: показываем её
+      const y = positions.current[first];
+      if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - SCROLL_MARGIN), animated: true });
+      return;
+    }
+    if (busy) return;
     setBusy(true);
     const ok = await actions.save(habitId, form);
     setBusy(false);
@@ -51,8 +65,8 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior="padding">
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <FormSection title={t.action.label}>
+      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <FormSection title={t.action.label} onLayoutY={(y) => remember("action", y)}>
           <TextField
             size="large"
             hideLabel
@@ -68,7 +82,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
           />
         </FormSection>
 
-        <FormSection title={t.mini.label}>
+        <FormSection title={t.mini.label} onLayoutY={(y) => remember("miniAction", y)}>
           <TextField
             hideLabel
             label={t.mini.label}
@@ -95,7 +109,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
           />
         </FormSection>
 
-        <FormSection title={t.dayPart.label} error={error("dayPart")}>
+        <FormSection title={t.dayPart.label} error={error("dayPart")} onLayoutY={(y) => remember("dayPart", y)}>
           <View style={styles.wrap}>
             {DAY_PARTS.map((part) => (
               <Chip
@@ -110,11 +124,11 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
           </View>
         </FormSection>
 
-        <FormSection title={t.schedule.label} error={error("days")}>
+        <FormSection title={t.schedule.label} error={error("days")} onLayoutY={(y) => remember("days", y)}>
           <ScheduleField value={form} onChange={change} />
         </FormSection>
 
-        <FormSection title={t.identity.label} error={error("identityId")}>
+        <FormSection title={t.identity.label} error={error("identityId")} onLayoutY={(y) => remember("identityId", y)}>
           <IdentityField
             identities={data.identities}
             selected={form.identityId}

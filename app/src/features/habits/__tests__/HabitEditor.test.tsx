@@ -128,7 +128,7 @@ test("правка: поля из базы, новое расписание де
   expect(screen.getByRole("radio", { name: "Каждый день" })).toBeChecked();
 
   await fireEvent.changeText(screen.getByTestId("habit-action"), "Читать 30 минут");
-  await fireEvent.press(screen.getByRole("radio", { name: "Раз в неделю" }));
+  await fireEvent.press(screen.getByRole("radio", { name: "Несколько раз в неделю" }));
   expect(screen.getByTestId("weekly-count")).toHaveTextContent("3 раза в неделю");
   await fireEvent.press(screen.getByRole("button", { name: "Больше" }));
   expect(screen.getByTestId("weekly-count")).toHaveTextContent("4 раза в неделю");

@@ -9,14 +9,20 @@ type Props = {
   children: ReactNode;
   /** Ошибка под группой выбора; у полей ввода ошибку рисует TextField. */
   error?: string;
+  /** Положение секции в форме: к ней прокручивается первая ошибка. */
+  onLayoutY?: (y: number) => void;
   testID?: string;
 };
 
 /** Секция формы: заголовок капсом с линией, как блоки частей дня в v1. */
-export function FormSection({ title, children, error, testID }: Props) {
+export function FormSection({ title, children, error, onLayoutY, testID }: Props) {
   const styles = useStyles();
   return (
-    <View style={styles.section} testID={testID}>
+    <View
+      style={styles.section}
+      testID={testID}
+      onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
+    >
       <View style={styles.header}>
         <AppText accessibilityRole="header" style={styles.title}>
           {title}

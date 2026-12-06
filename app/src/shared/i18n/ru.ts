@@ -125,7 +125,7 @@ export const ru = {
       label: "Расписание",
       daily: "Каждый день",
       weekdays: "По дням недели",
-      weeklyCount: "Раз в неделю",
+      weeklyCount: "Несколько раз в неделю",
       less: "Меньше",
       more: "Больше",
       lessIcon: "−",
