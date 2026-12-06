@@ -31,6 +31,11 @@ export function createCheckRepo(db: Database, clock: Clock = systemClock) {
       );
     },
 
+    /** Все живые отметки: стрики на экране «Сегодня» считаются по истории. */
+    queryAll(): Query<HabitCheck> {
+      return checks.query(notDeleted);
+    },
+
     /** Все отметки за день: экран «Сегодня». */
     queryForDate(date: LocalDate): Query<HabitCheck> {
       return checks.query(

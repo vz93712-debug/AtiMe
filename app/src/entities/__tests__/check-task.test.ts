@@ -121,3 +121,21 @@ describe("task repo", () => {
     });
   });
 });
+
+describe("выборки для экрана «Сегодня»", () => {
+  test("queryPlannedOn — только живые задачи на этот день, queryAll — живые отметки", async () => {
+    const { db, clock, habit, checks } = await withHabit();
+    const tasks = createTaskRepo(db, clock);
+    const today = await tasks.create({ title: "сегодня", plannedDate: "2026-12-05" });
+    await tasks.create({ title: "завтра", plannedDate: "2026-12-06" });
+    await tasks.create({ title: "без даты" });
+    const removed = await tasks.create({ title: "удалена", plannedDate: "2026-12-05" });
+    await tasks.remove(removed.id);
+    expect((await tasks.queryPlannedOn("2026-12-05").fetch()).map((t) => t.id)).toEqual([today.id]);
+
+    await checks.set(habit.id, "2026-12-04", "full");
+    await checks.set(habit.id, "2026-12-05", "mini");
+    await checks.clear(habit.id, "2026-12-04");
+    expect((await checks.queryAll().fetch()).map((c) => c.date)).toEqual(["2026-12-05"]);
+  });
+});

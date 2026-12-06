@@ -1,3 +1,4 @@
+export { createHabitHistoryQueries, type HabitHistoryQueries } from "./history";
 export { Habit, HabitPause, HabitSchedule } from "./model";
 export {
   createHabitRepo,

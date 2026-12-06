@@ -35,9 +35,10 @@ npm run lint            # ESLint с правилами FE-1…FE-9
 npm test                # Jest
 ```
 
-Сейчас приложение открывает заглушку со ссылками на проверочные экраны
-`atime://dev/engine` (движок) и `atime://dev/db` (схема БД). Все данные хранятся
-на устройстве, сервер появится на этапе M2.
+Приложение открывается на экране «Сегодня» (`/today`). Служебные экраны доступны
+по ссылкам `atime://dev/engine` (движок), `atime://dev/db` (схема БД и кнопка
+«Добавить пример данных», пока нет редактора привычек) и `atime://dev/ui` (витрина
+компонентов). Все данные хранятся на устройстве, сервер появится на этапе M2.
 
 ## Быстрый старт: движок
 
@@ -63,8 +64,8 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo install cargo-ndk
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/<версия>"
 # cargo-ndk ставится в ~/.cargo/bin. Если rustup из Homebrew, ~/.cargo/env нет,
-# поэтому каталог добавляем в PATH сами.
-export PATH="$HOME/.cargo/bin:$PATH"
+# а сам cargo лежит в каталоге rustup, поэтому в PATH добавляем оба.
+export PATH="$HOME/.cargo/bin:$(brew --prefix rustup 2>/dev/null)/bin:$PATH"
 # Gradle 9 нужен JDK 17+. На Mac проще всего взять JDK из Android Studio.
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
@@ -147,10 +148,10 @@ cd contracts && npx @redocly/cli lint openapi.yaml
 ```text
 app/src/
   app/          маршруты expo-router, тонкие (≤ 80 строк)
-  features/     сценарии и экраны: пока только dev-экраны движка, БД и витрины
+  features/     сценарии и экраны: today (экран «Сегодня») и dev-экраны движка, БД, витрины
   entities/     модели WatermelonDB и репозитории: identity, habit, check, task, review, settings
   core/         фасад движка, схема и миграции БД (core/db), UUIDv7, часы
-  shared/       тема (theme/), базовые компоненты (ui/), строки интерфейса (i18n/ru.ts)
+  shared/       тема (theme/), компоненты (ui/), строки (i18n/ru.ts), хуки (lib/)
 ```
 
 Локальная БД — WatermelonDB, схема версии 1 из DOC-04: `identities`, `habits`,
@@ -184,4 +185,14 @@ app/src/
 
 Строки интерфейса берутся только из `shared/i18n/ru.ts` (FE-6). Тест словаря
 проверяет, что в строках продукта нет латиницы (NFR-12); исключение — ветка `dev`
-со служебными экранами.
+со служебными экранами. Числа подставляются через `format("Серия: {n}", { n })`.
+
+### Как экран получает данные
+
+Экран читает БД реактивными запросами WatermelonDB через `useObservable` из
+`shared/lib` (FE-8): запись в БД сама перерисовывает экран, стора с копией данных
+нет. Запрос подписывается через `observeWithColumns`, иначе WatermelonDB сообщает
+только о появлении и исчезновении строк, но не о смене полей (например, вида
+отметки). Строки сразу превращаются в простые снимки, из них собирается вход
+движка, а порядок и состав экрана возвращает `HabitEngine` (пример —
+`features/today/model`).
