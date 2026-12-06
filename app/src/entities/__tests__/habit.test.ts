@@ -188,8 +188,10 @@ describe("habit repo: архив и удаление", () => {
     const habit = await repo.create(base, TODAY);
     await repo.archive(habit.id);
     expect(await repo.queryActive().fetchCount()).toBe(0);
+    expect((await repo.queryArchived().fetch()).map((h) => h.id)).toEqual([habit.id]);
     await repo.unarchive(habit.id);
     expect(await repo.queryActive().fetchCount()).toBe(1);
+    expect(await repo.queryArchived().fetchCount()).toBe(0);
     await repo.pause(habit.id, TODAY);
     await repo.remove(habit.id);
     expect(await repo.queryActive().fetchCount()).toBe(0);

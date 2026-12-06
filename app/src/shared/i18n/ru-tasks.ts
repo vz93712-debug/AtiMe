@@ -1,0 +1,55 @@
+// Часть словаря ru (FE-6): вкладки, инбокс и лист задачи.
+
+export const tabs = {
+  today: "Сегодня",
+  habits: "Привычки",
+  inbox: "Инбокс",
+  inboxCount: "Инбокс, задач: {count}",
+} as const;
+
+export const inbox = {
+  title: "Инбокс",
+  loading: "Загружаю инбокс…",
+  error: "Не получилось собрать инбокс",
+  emptyTitle: "Инбокс пуст",
+  emptyBody: "Сюда попадают задачи без даты и просроченные. Запишите дело одной строкой, а день назначите потом.",
+  overdue: "Просроченные",
+  noDate: "Без даты",
+  overdueSince: "Была на {date}",
+  count: "{count}",
+  countLabel: "Задач в инбоксе: {count}",
+  openHint: "Открыть задачу: запланировать, выполнить или удалить",
+} as const;
+
+export const task = {
+  title: "Задача",
+  close: "Закрыть",
+  closeIcon: "✕",
+  loading: "Загружаю задачу…",
+  notFound: "Задача не найдена",
+  notFoundBody: "Возможно, её уже удалили.",
+  when: "Когда",
+  dayPart: "Часть дня",
+  today: "Сегодня",
+  tomorrow: "Завтра",
+  day: "{weekday} {day}",
+  dayLabel: "{weekday}, {day} {month}",
+  planHint: "Выберите день и часть дня: задача появится на «Сегодня» этого дня.",
+  inInbox: "Сейчас в инбоксе",
+  plannedOn: "Запланирована на {date}, {dayPart}",
+  overdueOn: "Просрочена: была на {date}",
+  statusDone: "Выполнена",
+  statusCancelled: "Отменена",
+  toInbox: "Вернуть в инбокс",
+  complete: "Выполнить",
+  reopen: "Вернуть в работу",
+  cancel: "Отменить задачу",
+  remove: "Удалить",
+  plannedToast: "Задача на {date}, {dayPart}",
+  toInboxToast: "Задача в инбоксе",
+  completedToast: "Задача выполнена",
+  reopenedToast: "Задача снова в работе",
+  cancelledToast: "Задача отменена",
+  removedToast: "Задача удалена",
+  saveError: "Не получилось сохранить. Попробуйте ещё раз.",
+} as const;

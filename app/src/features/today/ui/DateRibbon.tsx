@@ -1,12 +1,12 @@
 import { Pressable, View } from "react-native";
 
 import type { LocalDate } from "../../../core/domain";
+import { monthName } from "../../../shared/i18n/dates";
 import { format } from "../../../shared/i18n/format";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
 import { AppText } from "../../../shared/ui";
 import type { RibbonDay } from "../model/ribbon";
-import { monthName } from "./dateText";
 
 type Props = {
   days: RibbonDay[];

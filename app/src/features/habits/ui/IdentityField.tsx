@@ -3,9 +3,8 @@ import { View } from "react-native";
 
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { Button, TextField } from "../../../shared/ui";
+import { Button, Chip, TextField } from "../../../shared/ui";
 import type { IdentityOption } from "../model/useHabitEditorData";
-import { Chip } from "./Chip";
 
 const t = ru.habitEditor.identity;
 const TITLE_MAX = 80;

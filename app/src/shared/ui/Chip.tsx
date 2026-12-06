@@ -1,7 +1,7 @@
 import { Pressable } from "react-native";
 
-import { makeStyles } from "../../../shared/theme";
-import { AppText } from "../../../shared/ui";
+import { makeStyles } from "../theme";
+import { AppText } from "./AppText";
 
 type Props = {
   label: string;
