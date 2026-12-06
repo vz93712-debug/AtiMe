@@ -1,22 +1,21 @@
-import { useRef, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { useState } from "react";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 
-import { DAY_PARTS } from "../../../core/domain";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
 import { Button, TextField } from "../../../shared/ui";
 import { missingFields, type HabitForm, type HabitFormField } from "../model/form";
 import type { HabitEditorActions } from "../model/useHabitEditorActions";
 import type { HabitEditorData } from "../model/useHabitEditorData";
-import { Chip } from "./Chip";
+import { DayPartField } from "./DayPartField";
 import { FormSection } from "./FormSection";
 import { HabitStateSection } from "./HabitStateSection";
 import { IdentityField } from "./IdentityField";
 import { ScheduleField } from "./ScheduleField";
+import { useScrollToField } from "./useScrollToField";
 
 const t = ru.habitEditor;
 const TEXT_MAX = 80;
-const SCROLL_MARGIN = 16;
 
 type Props = {
   data: Extract<HabitEditorData, { status: "ready" }>;
@@ -33,12 +32,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
   const [form, setForm] = useState<HabitForm>(data.initial);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const scroll = useRef<ScrollViewInstance>(null);
-  // Где в форме стоит секция каждого обязательного поля (onLayout).
-  const positions = useRef<Partial<Record<HabitFormField, number>>>({});
-  const remember = (field: HabitFormField, y: number) => {
-    positions.current[field] = y;
-  };
+  const { scrollRef, remember, show } = useScrollToField();
   const missing = submitted ? missingFields(form) : [];
   const error = (field: HabitFormField) => (missing.includes(field) ? t.errors[field] : undefined);
   const change = (patch: Partial<HabitForm>) => setForm((prev) => ({ ...prev, ...patch }));
@@ -47,9 +41,8 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
     setSubmitted(true);
     const [first] = missingFields(form);
     if (first !== undefined) {
-      // Первая ошибка может быть выше экрана: показываем её
-      const y = positions.current[first];
-      if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - SCROLL_MARGIN), animated: true });
+      // Первая ошибка может быть за краем экрана: показываем её
+      show(first);
       return;
     }
     if (busy) return;
@@ -65,7 +58,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior="padding">
-      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <FormSection title={t.action.label} onLayoutY={(y) => remember("action", y)}>
           <TextField
             size="large"
@@ -110,18 +103,7 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
         </FormSection>
 
         <FormSection title={t.dayPart.label} error={error("dayPart")} onLayoutY={(y) => remember("dayPart", y)}>
-          <View style={styles.wrap}>
-            {DAY_PARTS.map((part) => (
-              <Chip
-                key={part}
-                role="radio"
-                label={ru.dayParts[part]}
-                selected={form.dayPart === part}
-                onPress={() => change({ dayPart: part })}
-                testID={`day-part-${part}`}
-              />
-            ))}
-          </View>
+          <DayPartField value={form.dayPart} onChange={(dayPart) => change({ dayPart })} />
         </FormSection>
 
         <FormSection title={t.schedule.label} error={error("days")} onLayoutY={(y) => remember("days", y)}>
@@ -165,7 +147,6 @@ export function HabitEditorContent({ data, habitId, actions, onDone }: Props) {
 const useStyles = makeStyles((th) => ({
   fill: { flex: 1 },
   content: { paddingHorizontal: th.spacing.xl, paddingBottom: th.spacing.xl, gap: th.spacing.xl },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: th.spacing.sm },
   footer: {
     paddingHorizontal: th.spacing.xl,
     paddingTop: th.spacing.md,

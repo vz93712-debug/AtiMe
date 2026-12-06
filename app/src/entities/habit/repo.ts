@@ -137,6 +137,11 @@ export function createHabitRepo(
       );
     },
 
+    /** Была ли хоть одна привычка, включая удалённые: онбординг уже пройден. */
+    async everCreated(): Promise<boolean> {
+      return (await habits.query().fetchCount()) > 0;
+    },
+
     /** Одна живая привычка как реактивный запрос: пустой, если её удалили. */
     queryById(id: string): Query<Habit> {
       return habits.query(Q.where("id", id), notDeleted);
