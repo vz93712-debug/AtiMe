@@ -6,7 +6,7 @@ import type { TodayActions } from "../model/useTodayActions";
 import type { TodayReady } from "../model/useTodayData";
 import type { TodayHabitItem, TodaySection, TodayView } from "../model/view";
 import { TodayContent } from "../ui/TodayContent";
-import { dateTitle } from "../ui/dateText";
+import { dayMonth } from "../../../shared/i18n/dates";
 
 const TODAY = "2026-12-05";
 
@@ -54,6 +54,7 @@ function actions(): jest.Mocked<TodayActions> {
 async function show(v: TodayView, over: Partial<TodayReady> = {}, acts = actions()) {
   const onSelectDate = jest.fn();
   const onAddHabit = jest.fn();
+  const onOpenTask = jest.fn();
   await render(
     <ThemeProvider preference="dark">
       <TodayContent
@@ -61,15 +62,16 @@ async function show(v: TodayView, over: Partial<TodayReady> = {}, acts = actions
         actions={acts}
         onSelectDate={onSelectDate}
         onAddHabit={onAddHabit}
+        onOpenTask={onOpenTask}
       />
     </ThemeProvider>,
   );
-  return { acts, onSelectDate, onAddHabit };
+  return { acts, onSelectDate, onAddHabit, onOpenTask };
 }
 
 test("дата в заголовке — по-русски без вычислений", () => {
-  expect(dateTitle("2026-12-05")).toBe("5 декабря");
-  expect(dateTitle("2027-01-31")).toBe("31 января");
+  expect(dayMonth("2026-12-05")).toBe("5 декабря");
+  expect(dayMonth("2027-01-31")).toBe("31 января");
 });
 
 test("кнопка «+» в шапке открывает новую привычку", async () => {
@@ -139,6 +141,15 @@ test("задача отмечается тапом, прогресс счита�
   expect(screen.getByLabelText("Сделано 1 из 2")).toHaveTextContent("1/2");
   await fireEvent.press(screen.getByRole("checkbox", { name: /Купить хлеб/ }));
   expect(acts.toggleTask).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
+});
+
+test("удержание задачи открывает её лист", async () => {
+  const { acts, onOpenTask } = await show(
+    view({ anytime: { tasks: [{ kind: "task", id: "t1", title: "Купить хлеб", done: false }] } }, 0),
+  );
+  await fireEvent(screen.getByRole("checkbox", { name: /Купить хлеб/ }), "longPress");
+  expect(onOpenTask).toHaveBeenCalledWith("t1");
+  expect(acts.toggleTask).not.toHaveBeenCalled();
 });
 
 test("быстрая задача: Enter создаёт и очищает поле, пустую не создаёт", async () => {

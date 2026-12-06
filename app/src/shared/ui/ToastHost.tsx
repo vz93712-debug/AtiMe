@@ -10,6 +10,7 @@ import { useToastStore } from "./toast-store";
 export function ToastHost() {
   const current = useToastStore((s) => s.current);
   const hide = useToastStore((s) => s.hide);
+  const bottomOffset = useToastStore((s) => s.bottomOffset);
   const insets = useSafeAreaInsets();
   const styles = useStyles();
 
@@ -32,7 +33,7 @@ export function ToastHost() {
     : undefined;
 
   return (
-    <View pointerEvents="box-none" style={[styles.host, { bottom: insets.bottom }]}>
+    <View pointerEvents="box-none" style={[styles.host, { bottom: Math.max(insets.bottom, bottomOffset) }]}>
       <Toast
         key={current.id}
         message={current.message}

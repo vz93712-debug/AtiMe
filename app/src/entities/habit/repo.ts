@@ -137,6 +137,11 @@ export function createHabitRepo(
       );
     },
 
+    /** Архив: живые привычки с archived_at (вкладка «Привычки»). */
+    queryArchived(): Query<Habit> {
+      return habits.query(notDeleted, Q.where("archived_at", Q.notEq(null)), Q.sortBy("archived_at", Q.desc));
+    },
+
     /** Была ли хоть одна привычка, включая удалённые: онбординг уже пройден. */
     async everCreated(): Promise<boolean> {
       return (await habits.query().fetchCount()) > 0;

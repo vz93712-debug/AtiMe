@@ -1,18 +1,17 @@
 // Данные экрана «Сегодня»: реактивные запросы WatermelonDB (FE-8) → снимки →
 // модель экрана через движок. Любая запись в БД перерисовывает экран сама.
 import type { Database } from "@nozbe/watermelondb";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 import type { LocalDate } from "../../../core/domain";
 import { EngineError, HabitEngine } from "../../../core/engine";
 import { createCheckRepo } from "../../../entities/check";
 import { getDatabase } from "../../../entities/database";
 import { createHabitHistoryQueries, createHabitRepo } from "../../../entities/habit";
-import { createSettingsRepo } from "../../../entities/settings";
+import { useDaySettings, useToday } from "../../../entities/settings";
 import { createTaskRepo } from "../../../entities/task";
 import { mapSubscribable, useObservable } from "../../../shared/lib";
 import { ribbonDays, type RibbonDay } from "./ribbon";
-import { useToday } from "./useToday";
 import { buildTodayView, type TodayView } from "./view";
 
 export interface TodayReady {
@@ -36,7 +35,6 @@ const SCHEDULE_COLUMNS = ["schedule", "from_date"];
 const PAUSE_COLUMNS = ["from_date", "to_date"];
 const CHECK_COLUMNS = ["date", "kind"];
 const TASK_COLUMNS = ["title", "status", "day_part", "position"];
-const SETTINGS_COLUMNS = ["timezone", "day_start"];
 
 /**
  * selected — день, выбранный в ленте; null — сегодня. Выбор старше ленты
@@ -45,7 +43,6 @@ const SETTINGS_COLUMNS = ["timezone", "day_start"];
 export function useTodayData(selected: LocalDate | null, db: Database = getDatabase()): TodayData {
   const repos = useMemo(
     () => ({
-      settings: createSettingsRepo(db),
       habits: createHabitRepo(db),
       history: createHabitHistoryQueries(db),
       checks: createCheckRepo(db),
@@ -54,21 +51,7 @@ export function useTodayData(selected: LocalDate | null, db: Database = getDatab
     [db],
   );
 
-  useEffect(() => {
-    repos.settings.ensure(HabitEngine.deviceTimezone()).catch((err: unknown) => {
-      console.error("[today] настройки не созданы", err);
-    });
-  }, [repos]);
-
-  const settings = useObservable(
-    () =>
-      mapSubscribable(repos.settings.query().observeWithColumns(SETTINGS_COLUMNS), (rows) => {
-        const first = rows[0];
-        return first ? { timezone: first.timezone, dayStart: first.dayStart } : null;
-      }),
-    [repos],
-  );
-  const today = useToday(settings ?? null);
+  const today = useToday(useDaySettings(db));
   const ribbon = useMemo(() => (today === null ? null : ribbonDays(today, HabitEngine)), [today]);
   const date = selected !== null && ribbon?.some((d) => d.date === selected) ? selected : today;
 

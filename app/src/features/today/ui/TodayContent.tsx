@@ -1,16 +1,15 @@
 import { Pressable, View } from "react-native";
 
 import type { LocalDate } from "../../../core/domain";
+import { dayMonth } from "../../../shared/i18n/dates";
 import { format } from "../../../shared/i18n/format";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText } from "../../../shared/ui";
+import { AppText, QuickAdd } from "../../../shared/ui";
 import type { TodayActions } from "../model/useTodayActions";
 import type { TodayReady } from "../model/useTodayData";
 import { DateRibbon } from "./DateRibbon";
 import { DayBlock } from "./DayBlock";
-import { QuickAddTask } from "./QuickAddTask";
-import { dateTitle } from "./dateText";
 
 const t = ru.today;
 
@@ -18,12 +17,14 @@ type Props = {
   data: Omit<TodayReady, "status">;
   actions: TodayActions;
   onSelectDate: (date: LocalDate) => void;
-  /** Открыть редактор новой привычки. С вкладками кнопка переедет в панель вкладок. */
+  /** Открыть редактор новой привычки. */
   onAddHabit: () => void;
+  /** Открыть лист задачи. */
+  onOpenTask: (id: string) => void;
 };
 
 /** Экран дня в раскладке v1: шапка, лента дат, блоки частей дня, быстрая задача. */
-export function TodayContent({ data, actions, onSelectDate, onAddHabit }: Props) {
+export function TodayContent({ data, actions, onSelectDate, onAddHabit, onOpenTask }: Props) {
   const styles = useStyles();
   const { view } = data;
   const allDone = view.total > 0 && view.done === view.total;
@@ -43,7 +44,7 @@ export function TodayContent({ data, actions, onSelectDate, onAddHabit }: Props)
           </Pressable>
         </View>
         <AppText accessibilityRole="header" style={styles.title}>
-          {data.date === data.today ? t.title : dateTitle(data.date)}
+          {data.date === data.today ? t.title : dayMonth(data.date)}
         </AppText>
         <View style={styles.side}>
           {view.total > 0 ? (
@@ -81,10 +82,16 @@ export function TodayContent({ data, actions, onSelectDate, onAddHabit }: Props)
           editable={data.editable}
           onCheck={(item, gesture) => void actions.checkHabit(item, gesture)}
           onToggleTask={(item) => void actions.toggleTask(item)}
+          onOpenTask={onOpenTask}
         />
       ))}
 
-      <QuickAddTask onAdd={actions.addTask} />
+      <QuickAdd
+        label={t.quickAdd.label}
+        placeholder={t.quickAdd.placeholder}
+        submitLabel={t.quickAdd.submit}
+        onAdd={actions.addTask}
+      />
     </>
   );
 }
