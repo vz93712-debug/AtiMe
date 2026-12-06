@@ -1,0 +1,84 @@
+{
+  "function": "inbox",
+  "rules": [
+    "R-INB-1"
+  ],
+  "cases": [
+    {
+      "name": "R-INB-1: открытые без даты и просроченные, просроченные первыми",
+      "today": "2026-12-05",
+      "tasks": [
+        {
+          "id": "a",
+          "status": "open",
+          "planned_date": "2026-12-03",
+          "day_part": null,
+          "position": 5
+        },
+        {
+          "id": "b",
+          "status": "open",
+          "planned_date": "2026-12-01",
+          "day_part": null,
+          "position": 9
+        },
+        {
+          "id": "c",
+          "status": "open",
+          "planned_date": null,
+          "day_part": null,
+          "position": 2
+        },
+        {
+          "id": "d",
+          "status": "open",
+          "planned_date": null,
+          "day_part": null,
+          "position": 1
+        },
+        {
+          "id": "e",
+          "status": "done",
+          "planned_date": null,
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "f",
+          "status": "open",
+          "planned_date": "2026-12-05",
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "g",
+          "status": "open",
+          "planned_date": "2026-12-06",
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "h",
+          "status": "cancelled",
+          "planned_date": "2026-12-01",
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "i",
+          "status": "open",
+          "planned_date": "2026-12-03",
+          "day_part": null,
+          "position": 1
+        }
+      ],
+      "expect": [
+        "b",
+        "i",
+        "a",
+        "d",
+        "c"
+      ]
+    }
+  ]
+}

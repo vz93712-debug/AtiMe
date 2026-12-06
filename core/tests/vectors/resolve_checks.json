@@ -1,0 +1,67 @@
+{
+  "function": "resolve_checks",
+  "rules": [
+    "R-CHK-1"
+  ],
+  "cases": [
+    {
+      "name": "R-CHK-1: full важнее mini, затем раньше created_at, затем меньший id",
+      "checks": [
+        {
+          "id": "r1",
+          "habit_id": "h1",
+          "date": "2026-12-01",
+          "kind": "mini",
+          "created_at": 100
+        },
+        {
+          "id": "r2",
+          "habit_id": "h1",
+          "date": "2026-12-01",
+          "kind": "full",
+          "created_at": 200
+        },
+        {
+          "id": "r3",
+          "habit_id": "h1",
+          "date": "2026-12-02",
+          "kind": "full",
+          "created_at": 300
+        },
+        {
+          "id": "r4",
+          "habit_id": "h1",
+          "date": "2026-12-02",
+          "kind": "full",
+          "created_at": 250
+        },
+        {
+          "id": "r5",
+          "habit_id": "h2",
+          "date": "2026-12-01",
+          "kind": "mini",
+          "created_at": 100
+        },
+        {
+          "id": "x2",
+          "habit_id": "h1",
+          "date": "2026-12-03",
+          "kind": "mini",
+          "created_at": 100
+        },
+        {
+          "id": "x1",
+          "habit_id": "h1",
+          "date": "2026-12-03",
+          "kind": "mini",
+          "created_at": 100
+        }
+      ],
+      "expect": [
+        "r1",
+        "r3",
+        "x2"
+      ]
+    }
+  ]
+}

@@ -10,6 +10,13 @@ pub enum EngineError {
     InvalidDayStart { day_start: String },
     /// Момент вне диапазона, который поддерживает календарь.
     MomentOutOfRange { moment_ms: i64 },
+    /// Дата не в формате `YYYY-MM-DD` или не существует (R-TIME-1).
+    InvalidDate { field: &'static str, value: String },
+    /// Расписание не подходит под формат DOC-04 §2.
+    InvalidSchedule { reason: &'static str },
+    /// Данные привычки противоречивы: нет расписания, пауза кончается
+    /// раньше начала и т. п.
+    InvalidHabit { reason: &'static str },
 }
 
 impl EngineError {
@@ -19,6 +26,9 @@ impl EngineError {
             Self::InvalidTimezone { .. } => "invalid_timezone",
             Self::InvalidDayStart { .. } => "invalid_day_start",
             Self::MomentOutOfRange { .. } => "moment_out_of_range",
+            Self::InvalidDate { .. } => "invalid_date",
+            Self::InvalidSchedule { .. } => "invalid_schedule",
+            Self::InvalidHabit { .. } => "invalid_habit",
         }
     }
 }
@@ -36,6 +46,14 @@ impl fmt::Display for EngineError {
             Self::MomentOutOfRange { moment_ms } => {
                 write!(f, "moment {moment_ms} ms is out of supported range")
             }
+            Self::InvalidDate { field, value } => {
+                write!(
+                    f,
+                    "{field} must be YYYY-MM-DD in 0001..=9999, got {value:?}"
+                )
+            }
+            Self::InvalidSchedule { reason } => write!(f, "invalid schedule: {reason}"),
+            Self::InvalidHabit { reason } => write!(f, "invalid habit: {reason}"),
         }
     }
 }

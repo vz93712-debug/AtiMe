@@ -1,0 +1,284 @@
+{
+  "function": "today_plan",
+  "rules": [
+    "FR-TOD-01",
+    "R-SCH-1",
+    "R-SCH-2"
+  ],
+  "cases": [
+    {
+      "name": "FR-TOD-01: привычки и задачи на сегодня по частям дня",
+      "today": "2026-12-05",
+      "habits": [
+        {
+          "id": "h1",
+          "day_part": "morning",
+          "position": 2,
+          "habit": {
+            "start_date": "2026-12-01",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-12-01",
+                "schedule": {
+                  "kind": "daily"
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": []
+          }
+        },
+        {
+          "id": "h2",
+          "day_part": "morning",
+          "position": 1,
+          "habit": {
+            "start_date": "2026-12-01",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-12-01",
+                "schedule": {
+                  "kind": "daily"
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": []
+          }
+        },
+        {
+          "id": "h3",
+          "day_part": "evening",
+          "position": 0,
+          "habit": {
+            "start_date": "2026-11-30",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-11-30",
+                "schedule": {
+                  "kind": "weekly_count",
+                  "count": 1
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": [
+              {
+                "date": "2026-12-01",
+                "kind": "full"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h4",
+          "day_part": "anytime",
+          "position": 0,
+          "habit": {
+            "start_date": "2026-12-01",
+            "archived": true,
+            "schedules": [
+              {
+                "from_date": "2026-12-01",
+                "schedule": {
+                  "kind": "daily"
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": []
+          }
+        },
+        {
+          "id": "h5",
+          "day_part": "afternoon",
+          "position": 0,
+          "habit": {
+            "start_date": "2026-11-30",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-11-30",
+                "schedule": {
+                  "kind": "weekdays",
+                  "days": [
+                    1
+                  ]
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": []
+          }
+        },
+        {
+          "id": "h6",
+          "day_part": "afternoon",
+          "position": 1,
+          "habit": {
+            "start_date": "2026-11-30",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-11-30",
+                "schedule": {
+                  "kind": "weekdays",
+                  "days": [
+                    1
+                  ]
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": [
+              {
+                "date": "2026-12-05",
+                "kind": "full"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h7",
+          "day_part": "morning",
+          "position": 0,
+          "habit": {
+            "start_date": "2026-12-01",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-12-01",
+                "schedule": {
+                  "kind": "daily"
+                }
+              }
+            ],
+            "pauses": [
+              {
+                "from_date": "2026-12-05",
+                "to_date": null
+              }
+            ],
+            "checks": []
+          }
+        },
+        {
+          "id": "h8",
+          "day_part": "anytime",
+          "position": 5,
+          "habit": {
+            "start_date": "2026-11-30",
+            "archived": false,
+            "schedules": [
+              {
+                "from_date": "2026-11-30",
+                "schedule": {
+                  "kind": "weekly_count",
+                  "count": 2
+                }
+              }
+            ],
+            "pauses": [],
+            "checks": [
+              {
+                "date": "2026-12-01",
+                "kind": "full"
+              }
+            ]
+          }
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "status": "open",
+          "planned_date": "2026-12-05",
+          "day_part": null,
+          "position": 1
+        },
+        {
+          "id": "t2",
+          "status": "done",
+          "planned_date": "2026-12-05",
+          "day_part": "morning",
+          "position": 3
+        },
+        {
+          "id": "t3",
+          "status": "cancelled",
+          "planned_date": "2026-12-05",
+          "day_part": "morning",
+          "position": 0
+        },
+        {
+          "id": "t4",
+          "status": "open",
+          "planned_date": "2026-12-06",
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "t5",
+          "status": "open",
+          "planned_date": null,
+          "day_part": null,
+          "position": 0
+        },
+        {
+          "id": "t6",
+          "status": "open",
+          "planned_date": "2026-12-04",
+          "day_part": "evening",
+          "position": 0
+        },
+        {
+          "id": "t7",
+          "status": "open",
+          "planned_date": "2026-12-05",
+          "day_part": "morning",
+          "position": 1
+        }
+      ],
+      "expect": {
+        "habits": [
+          [
+            "h2",
+            "morning"
+          ],
+          [
+            "h1",
+            "morning"
+          ],
+          [
+            "h6",
+            "afternoon"
+          ],
+          [
+            "h8",
+            "anytime"
+          ]
+        ],
+        "tasks": [
+          [
+            "t7",
+            "morning",
+            false
+          ],
+          [
+            "t2",
+            "morning",
+            true
+          ],
+          [
+            "t1",
+            "anytime",
+            false
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -67,11 +67,31 @@ interface NativeModuleInterface {
     ubrn_ffi_atime_core_ffi_rust_future_cancel_void(handle: bigint): void;
     ubrn_ffi_atime_core_ffi_rust_future_complete_void(handle: bigint, uniffi_out_err: UniffiRustCallStatus): void;
     ubrn_ffi_atime_core_ffi_rust_future_free_void(handle: bigint): void;
+    ubrn_uniffi_atime_core_ffi_fn_func_add_days(date: Uint8Array, days: number, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_can_check(date: Uint8Array, today: Uint8Array, uniffi_out_err: UniffiRustCallStatus): number;
     ubrn_uniffi_atime_core_ffi_fn_func_engine_api_version(uniffi_out_err: UniffiRustCallStatus): number;
+    ubrn_uniffi_atime_core_ffi_fn_func_habit_status(habit: Uint8Array, today: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_inbox(tasks: Uint8Array, today: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
     ubrn_uniffi_atime_core_ffi_fn_func_local_date(momentMs: bigint, timezone: Uint8Array, dayStart: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_resolve_checks(checks: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_review_week(today: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_today_plan(habits: Uint8Array, tasks: Uint8Array, today: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_validate_schedule(schedule: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_week_start(date: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
+    ubrn_uniffi_atime_core_ffi_fn_func_week_votes(habits: Uint8Array, weekStart: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
     ubrn_ffi_atime_core_ffi_uniffi_contract_version(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_add_days(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_can_check(): number;
     ubrn_uniffi_atime_core_ffi_checksum_func_engine_api_version(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_habit_status(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_inbox(): number;
     ubrn_uniffi_atime_core_ffi_checksum_func_local_date(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_resolve_checks(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_review_week(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_today_plan(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_validate_schedule(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_week_start(): number;
+    ubrn_uniffi_atime_core_ffi_checksum_func_week_votes(): number;
     // Codegen call sites use these via `nativeModule().rustbuffer_alloc(...)`
     // and `nativeModule().rustbuffer_free(...)`. The JSI host object exposes
     // them as properties; see `props["rustbuffer_alloc"]` / `props["rustbuffer_free"]`
