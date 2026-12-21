@@ -29,6 +29,8 @@ export type ColorTokens = {
   inverseSurface: string;
   onInverseSurface: string;
   inverseAccent: string;
+  /** Затемнение под листом; прозрачность задаёт сам экран */
+  scrim: string;
 };
 
 export type ColorToken = keyof ColorTokens;
@@ -53,6 +55,7 @@ export const darkColors: ColorTokens = {
   inverseSurface: "#E6E0E9",
   onInverseSurface: "#322F35",
   inverseAccent: "#6750A4",
+  scrim: "#000000",
 };
 
 export const lightColors: ColorTokens = {
@@ -75,6 +78,7 @@ export const lightColors: ColorTokens = {
   inverseSurface: "#322F35",
   onInverseSurface: "#F5EFF7",
   inverseAccent: "#D0BCFF",
+  scrim: "#000000",
 };
 
 /** Текст и значимая графика по WCAG 1.4.3 и 1.4.11. */

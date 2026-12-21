@@ -12,10 +12,11 @@ type Props = {
   editable: boolean;
   onCheck: (item: TodayHabitItem, gesture: CheckGesture) => void;
   onToggleTask: (item: TodayTaskItem) => void;
+  onOpenTask: (id: string) => void;
 };
 
 /** Блок части дня, как в v1: заголовок с линией, задачи, ниже блок привычек. */
-export function DayBlock({ section, editable, onCheck, onToggleTask }: Props) {
+export function DayBlock({ section, editable, onCheck, onToggleTask, onOpenTask }: Props) {
   const styles = useStyles();
   const empty = section.tasks.length === 0 && section.habits.length === 0;
   return (
@@ -34,7 +35,7 @@ export function DayBlock({ section, editable, onCheck, onToggleTask }: Props) {
         </View>
       ) : null}
       {section.tasks.map((task) => (
-        <TaskRow key={task.id} item={task} onToggle={onToggleTask} />
+        <TaskRow key={task.id} item={task} onToggle={onToggleTask} onOpen={onOpenTask} />
       ))}
       {section.habits.length > 0 ? (
         <View style={styles.habits}>

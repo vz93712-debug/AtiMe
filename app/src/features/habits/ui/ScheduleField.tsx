@@ -3,9 +3,8 @@ import { Pressable, View } from "react-native";
 import { ISO_WEEKDAYS, WEEKLY_COUNT_MAX, WEEKLY_COUNT_MIN } from "../../../core/domain";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { AppText } from "../../../shared/ui";
+import { AppText, Chip } from "../../../shared/ui";
 import { SCHEDULE_KINDS, stepCount, toggleDay, type HabitForm, type ScheduleKind } from "../model/form";
-import { Chip } from "./Chip";
 
 const t = ru.habitEditor.schedule;
 

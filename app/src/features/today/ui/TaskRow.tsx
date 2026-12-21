@@ -11,10 +11,12 @@ const t = ru.today.task;
 type Props = {
   item: TodayTaskItem;
   onToggle: (item: TodayTaskItem) => void;
+  /** Удержание: лист задачи (перенести, вернуть в инбокс, удалить). */
+  onOpen: (id: string) => void;
 };
 
 /** Карточка задачи, как в v1: текст слева, квадратная отметка справа. */
-export function TaskRow({ item, onToggle }: Props) {
+export function TaskRow({ item, onToggle, onOpen }: Props) {
   const styles = useStyles();
   return (
     <Pressable
@@ -23,6 +25,7 @@ export function TaskRow({ item, onToggle }: Props) {
       accessibilityHint={t.hint}
       accessibilityState={{ checked: item.done }}
       onPress={() => onToggle(item)}
+      onLongPress={() => onOpen(item.id)}
       testID={`task-${item.id}`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >

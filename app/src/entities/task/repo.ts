@@ -1,5 +1,5 @@
-// Задачи (FE-5). Выборку инбокса (R-INB-1) соберёт срез «Инбокс» в R8,
-// порядок задач на «Сегодня» задаёт движок (todayPlan).
+// Задачи (FE-5). Инбокс (R-INB-1) — выборка движка из queryOpen, порядок
+// задач на «Сегодня» тоже задаёт движок (todayPlan).
 import { Q, type Database, type Query } from "@nozbe/watermelondb";
 
 import { systemClock, type Clock } from "../../core/clock";
@@ -63,6 +63,11 @@ export function createTaskRepo(db: Database, clock: Clock = systemClock) {
 
   return {
     find,
+
+    /** Одна задача для наблюдения; удалённая пропадает из выборки. */
+    queryById(id: string): Query<Task> {
+      return tasks.query(Q.where("id", id), notDeleted);
+    },
 
     queryOpen(): Query<Task> {
       return tasks.query(
@@ -132,12 +137,36 @@ export function createTaskRepo(db: Database, clock: Clock = systemClock) {
     cancel: (id: string) => setStatus(id, "cancelled"),
     reopen: (id: string) => setStatus(id, "open"),
 
+    /** FR-TSK-02: день и часть дня одной записью; null — обратно в инбокс. */
+    async plan(id: string, plannedDate: LocalDate | null, dayPart: DayPart | null): Promise<void> {
+      const date = cleanPlan(plannedDate);
+      const part = date === null ? null : cleanDayPart(dayPart);
+      await db.write(async () => {
+        const task = await find(id);
+        await task.update((r) => {
+          r.plannedDate = date;
+          r.dayPart = part;
+        });
+      });
+    },
+
     /** R-DEL-1: мягкое удаление. */
     async remove(id: string): Promise<void> {
       await db.write(async () => {
         const task = await find(id);
         await task.update((r) => {
           r.deletedAt = clock.nowMs();
+        });
+      });
+    },
+
+    /** FR-TSK-04: «Отменить» в тосте после удаления. */
+    async restore(id: string): Promise<void> {
+      await db.write(async () => {
+        const [task] = await tasks.query(Q.where("id", id)).fetch();
+        if (!task) throw new RepoError("not_found", `task ${id} не найдена`);
+        await task.update((r) => {
+          r.deletedAt = null;
         });
       });
     },

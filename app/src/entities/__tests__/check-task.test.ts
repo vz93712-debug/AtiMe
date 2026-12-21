@@ -122,6 +122,29 @@ describe("task repo", () => {
   });
 });
 
+describe("task repo: планирование и отмена удаления", () => {
+  test("plan ставит день и часть дня, null возвращает в инбокс без части дня", async () => {
+    const repo = createTaskRepo(createTestDatabase());
+    const task = await repo.create({ title: "позвонить" });
+    await repo.plan(task.id, "2026-12-07", "evening");
+    expect(await repo.find(task.id)).toMatchObject({ plannedDate: "2026-12-07", dayPart: "evening" });
+    await repo.plan(task.id, null, "morning");
+    expect(await repo.find(task.id)).toMatchObject({ plannedDate: null, dayPart: null });
+    await expect(repo.plan(task.id, "7 декабря", null)).rejects.toMatchObject({ code: "invalid_date" });
+  });
+
+  test("restore возвращает мягко удалённую задачу", async () => {
+    const repo = createTaskRepo(createTestDatabase());
+    const task = await repo.create({ title: "купить хлеб" });
+    await repo.remove(task.id);
+    expect(await repo.queryOpen().fetchCount()).toBe(0);
+    await repo.restore(task.id);
+    expect(await repo.find(task.id)).toMatchObject({ title: "купить хлеб", deletedAt: null });
+    expect(await repo.queryOpen().fetchCount()).toBe(1);
+    await expect(repo.restore("нет")).rejects.toMatchObject({ code: "not_found" });
+  });
+});
+
 describe("выборки для экрана «Сегодня»", () => {
   test("queryPlannedOn — только живые задачи на этот день, queryAll — живые отметки", async () => {
     const { db, clock, habit, checks } = await withHabit();

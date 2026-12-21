@@ -4,3 +4,4 @@ export {
   type SettingsPatch,
   type SettingsRepo,
 } from "./repo";
+export { useCurrentDay, useDaySettings, useToday } from "./useToday";

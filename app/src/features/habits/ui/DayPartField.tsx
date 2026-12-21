@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { DAY_PARTS, type DayPart } from "../../../core/domain";
 import { ru } from "../../../shared/i18n/ru";
 import { makeStyles } from "../../../shared/theme";
-import { Chip } from "./Chip";
+import { Chip } from "../../../shared/ui";
 
 type Props = {
   value: DayPart | null;

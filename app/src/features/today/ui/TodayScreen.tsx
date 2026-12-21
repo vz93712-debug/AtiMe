@@ -15,7 +15,7 @@ export function TodayScreen() {
   const data = useTodayData(selected);
   const actions = useTodayActions(data.status === "ready" && data.editable ? data.date : null);
   return (
-    <Screen testID="today-screen">
+    <Screen edges={["top"]} testID="today-screen">
       {data.status === "loading" ? (
         <AppText tone="secondary">{ru.today.loading}</AppText>
       ) : data.status === "error" ? (
@@ -26,6 +26,7 @@ export function TodayScreen() {
           actions={actions}
           onSelectDate={setSelected}
           onAddHabit={() => router.push("/habit/edit")}
+          onOpenTask={(id) => router.push({ pathname: "/task/[id]", params: { id } })}
         />
       )}
     </Screen>

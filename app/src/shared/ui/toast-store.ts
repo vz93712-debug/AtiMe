@@ -17,6 +17,9 @@ export type ToastItem = Omit<ToastInput, "durationMs"> & { id: number; durationM
 
 type ToastState = {
   current: ToastItem | null;
+  /** Высота нижней панели (вкладок): тост встаёт над ней, а не поверх. */
+  bottomOffset: number;
+  setBottomOffset: (px: number) => void;
   show: (input: ToastInput) => number;
   /** Без id скрывает любой тост, с id — только этот. */
   hide: (id?: number) => void;
@@ -26,6 +29,8 @@ let lastId = 0;
 
 export const useToastStore = create<ToastState>((set, get) => ({
   current: null,
+  bottomOffset: 0,
+  setBottomOffset: (px) => set({ bottomOffset: px }),
   show: ({ durationMs, ...rest }) => {
     lastId += 1;
     const fallback = rest.onAction ? UNDO_TOAST_DURATION_MS : TOAST_DURATION_MS;
